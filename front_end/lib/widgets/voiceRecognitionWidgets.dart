@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../providers/classProvider.dart';
 import '../providers/keywordProvider.dart';
 import '../models/calendar_event_proposal.dart';
+import '../models/event_time.dart';
 import '../services/voiceRecognitionUIService.dart';
 
 class VoiceRecognitionWidgets {
@@ -319,13 +320,13 @@ class VoiceRecognitionWidgets {
 
                 // 開始日時
                 _buildFieldLabel('開始日時'),
-                _buildFieldValue(_formatDateTime(proposal.start)),
+                _buildFieldValue(_formatEventTime(proposal.start)),
                 SizedBox(height: 16),
 
                 // 終了日時（存在する場合のみ表示）
                 if (proposal.end != null) ...[
                   _buildFieldLabel('終了日時'),
-                  _buildFieldValue(_formatDateTime(proposal.end!)),
+                  _buildFieldValue(_formatEventTime(proposal.end!)),
                   SizedBox(height: 16),
                 ],
 
@@ -383,6 +384,66 @@ class VoiceRecognitionWidgets {
                   SizedBox(height: 16),
                 ],
 
+                // リマインダー（存在する場合のみ表示）
+                if (proposal.reminders != null) ...[
+                  _buildFieldLabel('リマインダー'),
+                  SizedBox(height: 4),
+                  if (proposal.reminders!.useDefault)
+                    Container(
+                      padding: EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.orange[50],
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.notifications, size: 16, color: Colors.orange),
+                          SizedBox(width: 8),
+                          Text(
+                            'デフォルト設定を使用',
+                            style: TextStyle(fontSize: 14),
+                          ),
+                        ],
+                      ),
+                    )
+                  else if (proposal.reminders!.overrides != null &&
+                      proposal.reminders!.overrides!.isNotEmpty)
+                    Container(
+                      padding: EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.orange[50],
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: proposal.reminders!.overrides!.map((reminder) {
+                          return Padding(
+                            padding: EdgeInsets.symmetric(vertical: 2),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  reminder.method == 'email'
+                                      ? Icons.email
+                                      : Icons.notifications_active,
+                                  size: 16,
+                                  color: Colors.orange,
+                                ),
+                                SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    _formatReminderTime(reminder.minutes),
+                                    style: TextStyle(fontSize: 14),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  SizedBox(height: 16),
+                ],
+
                 SizedBox(height: 8),
                 // ボタン
                 Row(
@@ -423,8 +484,19 @@ class VoiceRecognitionWidgets {
     );
   }
 
-  // 日時を読みやすい形式にフォーマットする関数
-  static String _formatDateTime(DateTime dateTime) {
+  // EventTimeを読みやすい形式にフォーマットする関数
+  static String _formatEventTime(EventTime eventTime) {
+    final dateTime = eventTime.toDateTime;
+    if (dateTime == null) {
+      return '日時未設定';
+    }
+
+    // dateのみの場合（終日イベント）
+    if (eventTime.date != null && eventTime.dateTime == null) {
+      return '${dateTime.year}年${dateTime.month}月${dateTime.day}日（終日）';
+    }
+
+    // dateTimeの場合（時刻付き）
     return '${dateTime.year}年${dateTime.month}月${dateTime.day}日 ${dateTime.hour}:${dateTime.minute.toString().padLeft(2, '0')}';
   }
 
@@ -449,5 +521,20 @@ class VoiceRecognitionWidgets {
         color: Colors.black87,
       ),
     );
+  }
+
+  // リマインダーの時間を読みやすい形式にフォーマットする関数
+  static String _formatReminderTime(int minutes) {
+    if (minutes == 0) {
+      return 'イベント開始時';
+    } else if (minutes < 60) {
+      return '$minutes分前';
+    } else if (minutes < 1440) {
+      final hours = minutes ~/ 60;
+      return '$hours時間前';
+    } else {
+      final days = minutes ~/ 1440;
+      return '$days日前';
+    }
   }
 }

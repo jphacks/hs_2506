@@ -10,6 +10,8 @@ import '../dialogs/keywordSettingDialog.dart';
 import '../services/voiceRecognitionUIService.dart';
 import '../widgets/voiceRecognitionWidgets.dart';
 import '../models/calendar_event_proposal.dart';
+import '../models/event_time.dart';
+import '../models/reminder.dart';
 import '/auth/googleSignIn.dart';
 import 'signIn.dart';
 
@@ -30,14 +32,35 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
 
   // 【テスト用】詳細なモックデータでボトムシートを表示する関数
   void _showTestBottomSheet(VoiceRecognitionUIService uiService) {
-    // 充実したモックデータを作成
+    // 開始・終了日時の計算
+    final startDateTime = DateTime.now().add(Duration(days: 1, hours: 10));
+    final endDateTime = DateTime.now().add(Duration(days: 1, hours: 11, minutes: 30));
+
+    // 充実したモックデータを作成（新しい構造に対応）
     final testProposal = CalendarEventProposal(
       summary: 'プロジェクトキックオフミーティング',
-      start: DateTime.now().add(Duration(days: 1, hours: 10)), // 明日の10時間後
-      end: DateTime.now().add(Duration(days: 1, hours: 11, minutes: 30)), // 1.5時間後まで
       description: 'Q1の新プロジェクトについての初回ミーティングです。\n全メンバー参加必須。',
+      start: EventTime(
+        dateTime: startDateTime.toIso8601String(),
+        timeZone: 'Asia/Tokyo',
+      ),
+      end: EventTime(
+        dateTime: endDateTime.toIso8601String(),
+        timeZone: 'Asia/Tokyo',
+      ),
       location: '本社3F 会議室A',
-      attendees: ['tanaka@example.com', 'suzuki@example.com', 'sato@example.com'],
+      attendees: [
+        'tanaka@example.com',
+        'suzuki@example.com',
+        'sato@example.com',
+      ],
+      reminders: Reminders(
+        useDefault: false,
+        overrides: [
+          ReminderMethod(method: 'email', minutes: 1440), // 1日前にメール
+          ReminderMethod(method: 'popup', minutes: 30),   // 30分前にポップアップ
+        ],
+      ),
     );
 
     // UIサービス経由でイベント提案を設定
