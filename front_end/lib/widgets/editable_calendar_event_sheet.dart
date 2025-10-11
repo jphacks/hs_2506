@@ -387,6 +387,7 @@ class _EditableCalendarEventSheetState
                           SizedBox(height: 5),
                           DropdownButtonFormField<String>(
                             value: _reminderPreset,
+                            dropdownColor: Colors.white,
                             decoration: InputDecoration(
                               filled: true,
                               fillColor: Colors.white,
