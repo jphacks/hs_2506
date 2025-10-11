@@ -30,6 +30,7 @@ class _EditableCalendarEventSheetState
   late DateTime _startDateTime;
   late DateTime? _endDateTime;
 
+  bool _isAllDay = false; // 終日フラグ
   bool _enableReminder = false; // デフォルトはオフ
   int _reminderHours = 1; // デフォルトは1時間前
 
@@ -45,6 +46,9 @@ class _EditableCalendarEventSheetState
     _locationController = TextEditingController(
       text: widget.proposal.location ?? '',
     );
+
+    // 終日フラグの初期化（dateプロパティが設定されていれば終日）
+    _isAllDay = widget.proposal.start.date != null;
 
     // 日時の初期化
     _startDateTime = widget.proposal.start.toDateTime ?? DateTime.now();
@@ -73,8 +77,8 @@ class _EditableCalendarEventSheetState
     super.dispose();
   }
 
-  // 日時選択ダイアログを表示
-  Future<void> _selectDateTime(bool isStart) async {
+  // 日付選択ダイアログを表示
+  Future<void> _selectDate(bool isStart) async {
     final DateTime initialDate =
         isStart ? _startDateTime : (_endDateTime ?? _startDateTime);
 
@@ -86,38 +90,77 @@ class _EditableCalendarEventSheetState
     );
 
     if (pickedDate != null) {
-      final TimeOfDay? pickedTime = await showTimePicker(
-        context: context,
-        initialTime: TimeOfDay.fromDateTime(initialDate),
-      );
-
-      if (pickedTime != null) {
-        final newDateTime = DateTime(
-          pickedDate.year,
-          pickedDate.month,
-          pickedDate.day,
-          pickedTime.hour,
-          pickedTime.minute,
-        );
-
-        setState(() {
-          if (isStart) {
-            _startDateTime = newDateTime;
-            // 開始時刻が終了時刻より後になった場合、終了時刻を調整
-            if (_endDateTime != null && newDateTime.isAfter(_endDateTime!)) {
-              _endDateTime = newDateTime.add(Duration(hours: 1));
-            }
-          } else {
-            _endDateTime = newDateTime;
+      setState(() {
+        if (isStart) {
+          _startDateTime = DateTime(
+            pickedDate.year,
+            pickedDate.month,
+            pickedDate.day,
+            _startDateTime.hour,
+            _startDateTime.minute,
+          );
+          // 開始日が終了日より後になった場合、終了日を調整
+          if (_endDateTime != null && _startDateTime.isAfter(_endDateTime!)) {
+            _endDateTime = _startDateTime.add(Duration(hours: 1));
           }
-        });
-      }
+        } else {
+          _endDateTime = DateTime(
+            pickedDate.year,
+            pickedDate.month,
+            pickedDate.day,
+            _endDateTime?.hour ?? _startDateTime.hour,
+            _endDateTime?.minute ?? _startDateTime.minute,
+          );
+        }
+      });
     }
   }
 
-  // 日時を読みやすい形式にフォーマット
-  String _formatDateTime(DateTime dateTime) {
-    return '${dateTime.year}年${dateTime.month}月${dateTime.day}日 ${dateTime.hour}:${dateTime.minute.toString().padLeft(2, '0')}';
+  // 時間選択ダイアログを表示
+  Future<void> _selectTime(bool isStart) async {
+    final DateTime initialDate =
+        isStart ? _startDateTime : (_endDateTime ?? _startDateTime);
+
+    final TimeOfDay? pickedTime = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(initialDate),
+    );
+
+    if (pickedTime != null) {
+      setState(() {
+        if (isStart) {
+          _startDateTime = DateTime(
+            _startDateTime.year,
+            _startDateTime.month,
+            _startDateTime.day,
+            pickedTime.hour,
+            pickedTime.minute,
+          );
+          // 開始時刻が終了時刻より後になった場合、終了時刻を調整
+          if (_endDateTime != null && _startDateTime.isAfter(_endDateTime!)) {
+            _endDateTime = _startDateTime.add(Duration(hours: 1));
+          }
+        } else {
+          _endDateTime = DateTime(
+            _endDateTime!.year,
+            _endDateTime!.month,
+            _endDateTime!.day,
+            pickedTime.hour,
+            pickedTime.minute,
+          );
+        }
+      });
+    }
+  }
+
+  // 日付を読みやすい形式にフォーマット
+  String _formatDate(DateTime dateTime) {
+    return '${dateTime.year}/${dateTime.month}/${dateTime.day}';
+  }
+
+  // 時間を読みやすい形式にフォーマット
+  String _formatTime(DateTime dateTime) {
+    return '${dateTime.hour}:${dateTime.minute.toString().padLeft(2, '0')}';
   }
 
   @override
@@ -178,80 +221,211 @@ class _EditableCalendarEventSheetState
             ),
             SizedBox(height: 16),
 
-            // 開始日時
-            Text(
-              '開始日時',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.black,
-                fontWeight: FontWeight.w600,
-              ),
+            // 終日スイッチ
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text('終日'),
+              value: _isAllDay,
+              onChanged: (value) {
+                setState(() {
+                  _isAllDay = value;
+                  if (_isAllDay) {
+                    // 終日ONの場合、時刻を00:00にリセット
+                    _startDateTime = DateTime(
+                      _startDateTime.year,
+                      _startDateTime.month,
+                      _startDateTime.day,
+                    );
+                    if (_endDateTime != null) {
+                      _endDateTime = DateTime(
+                        _endDateTime!.year,
+                        _endDateTime!.month,
+                        _endDateTime!.day,
+                      );
+                    }
+                  }
+                });
+              },
             ),
             SizedBox(height: 8),
-            InkWell(
-              onTap: () => _selectDateTime(true),
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey[400]!),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.access_time, size: 20, color: Colors.blue),
-                    SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        _formatDateTime(_startDateTime),
-                        style: TextStyle(fontSize: 16, color: Colors.black),
-                      ),
-                    ),
-                    Icon(Icons.arrow_drop_down, color: Colors.grey),
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(height: 16),
 
-            // 終了日時
-            Text(
-              '終了日時',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.black,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            SizedBox(height: 8),
-            InkWell(
-              onTap: () => _selectDateTime(false),
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey[400]!),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.access_time, size: 20, color: Colors.blue),
-                    SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        _endDateTime != null
-                            ? _formatDateTime(_endDateTime!)
-                            : '終了時刻を設定',
+            // 開始日時（コンパクトなUI）
+            Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '開始',
                         style: TextStyle(
-                          fontSize: 16,
-                          color: _endDateTime != null
-                              ? Colors.black
-                              : Colors.black54,
+                          fontSize: 14,
+                          color: Colors.black87,
                         ),
                       ),
-                    ),
-                    Icon(Icons.arrow_drop_down, color: Colors.grey),
-                  ],
+                      SizedBox(height: 4),
+                      InkWell(
+                        onTap: () => _selectDate(true),
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 10),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.grey[400]!),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                _formatDate(_startDateTime),
+                                style: TextStyle(
+                                    fontSize: 15, color: Colors.black),
+                              ),
+                              Icon(Icons.calendar_today,
+                                  size: 16, color: Colors.grey),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+                if (!_isAllDay) ...[
+                  SizedBox(width: 12),
+                  Expanded(
+                    flex: 1,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '時刻',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        InkWell(
+                          onTap: () => _selectTime(true),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 10),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: Colors.grey[400]!),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  _formatTime(_startDateTime),
+                                  style: TextStyle(
+                                      fontSize: 15, color: Colors.black),
+                                ),
+                                Icon(Icons.access_time,
+                                    size: 16, color: Colors.grey),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            SizedBox(height: 12),
+
+            // 終了日時（コンパクトなUI）
+            Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '終了',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      InkWell(
+                        onTap: () => _selectDate(false),
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 10),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.grey[400]!),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                _endDateTime != null
+                                    ? _formatDate(_endDateTime!)
+                                    : _formatDate(_startDateTime),
+                                style: TextStyle(
+                                    fontSize: 15, color: Colors.black),
+                              ),
+                              Icon(Icons.calendar_today,
+                                  size: 16, color: Colors.grey),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (!_isAllDay) ...[
+                  SizedBox(width: 12),
+                  Expanded(
+                    flex: 1,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '時刻',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.black87,
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        InkWell(
+                          onTap: () => _selectTime(false),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 10),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: Colors.grey[400]!),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  _endDateTime != null
+                                      ? _formatTime(_endDateTime!)
+                                      : _formatTime(_startDateTime),
+                                  style: TextStyle(
+                                      fontSize: 15, color: Colors.black),
+                                ),
+                                Icon(Icons.access_time,
+                                    size: 16, color: Colors.grey),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
             ),
             SizedBox(height: 16),
 
@@ -388,15 +562,26 @@ class _EditableCalendarEventSheetState
       description: _descriptionController.text.trim().isEmpty
           ? null
           : _descriptionController.text.trim(),
-      start: EventTime(
-        dateTime: _startDateTime.toIso8601String(),
-        timeZone: widget.proposal.start.timeZone,
-      ),
-      end: _endDateTime != null
+      start: _isAllDay
           ? EventTime(
-              dateTime: _endDateTime!.toIso8601String(),
-              timeZone: widget.proposal.end?.timeZone,
+              date: _formatDate(_startDateTime), // 終日の場合はdateプロパティを使用
+              timeZone: widget.proposal.start.timeZone,
             )
+          : EventTime(
+              dateTime: _startDateTime.toIso8601String(), // 通常の場合はdateTimeプロパティ
+              timeZone: widget.proposal.start.timeZone,
+            ),
+      end: _endDateTime != null
+          ? (_isAllDay
+              ? EventTime(
+                  date: _formatDate(_endDateTime!), // 終日の場合はdateプロパティを使用
+                  timeZone: widget.proposal.end?.timeZone,
+                )
+              : EventTime(
+                  dateTime:
+                      _endDateTime!.toIso8601String(), // 通常の場合はdateTimeプロパティ
+                  timeZone: widget.proposal.end?.timeZone,
+                ))
           : null,
       location: _locationController.text.trim().isEmpty
           ? null
