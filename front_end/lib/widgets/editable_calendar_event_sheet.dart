@@ -32,7 +32,9 @@ class _EditableCalendarEventSheetState
 
   bool _isAllDay = false; // 終日フラグ
   bool _enableReminder = false; // デフォルトはオフ
-  int _reminderHours = 1; // デフォルトは1時間前
+  String _reminderPreset = '1時間前'; // プリセット選択
+  int _reminderMinutes = 60; // リマインダーの分数
+  bool _isCustomReminder = false; // カスタム入力かどうか
 
   @override
   void initState() {
@@ -60,12 +62,22 @@ class _EditableCalendarEventSheetState
         widget.proposal.reminders!.overrides != null &&
         widget.proposal.reminders!.overrides!.isNotEmpty;
 
-    // 既存のリマインダーから時間を取得（分→時間に変換）
+    // 既存のリマインダーから時間を取得
     if (_enableReminder && widget.proposal.reminders!.overrides!.isNotEmpty) {
-      _reminderHours =
-          (widget.proposal.reminders!.overrides!.first.minutes / 60).round();
-    } else {
-      _reminderHours = 1; // デフォルトは1時間前
+      final minutes = widget.proposal.reminders!.overrides!.first.minutes;
+      _reminderMinutes = minutes;
+
+      // プリセットに該当するか確認
+      if (minutes == 10) {
+        _reminderPreset = '10分前';
+      } else if (minutes == 60) {
+        _reminderPreset = '1時間前';
+      } else if (minutes == 1440) {
+        _reminderPreset = '1日前';
+      } else {
+        _reminderPreset = 'カスタム';
+        _isCustomReminder = true;
+      }
     }
   }
 
@@ -174,7 +186,7 @@ class _EditableCalendarEventSheetState
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // ヘッダー
             Row(
@@ -195,350 +207,347 @@ class _EditableCalendarEventSheetState
             ),
             Divider(height: 24, thickness: 1),
 
-            // 予定名（編集可能）
-            Text(
-              '予定名',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.black,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            SizedBox(height: 8),
+            // 1. 予定名（ラベルを内部に）
             TextField(
               controller: _summaryController,
-              style: TextStyle(
-                color: Colors.black, // 入力する文字の色を黒に設定
-                fontSize: 16,
-              ),
+              style: TextStyle(color: Colors.black, fontSize: 16),
               decoration: InputDecoration(
+                labelText: '予定名',
                 hintText: '予定のタイトルを入力',
-                hintStyle: TextStyle(color: Colors.grey),
-                border: OutlineInputBorder(),
+                filled: true,
+                fillColor: Colors.grey[100],
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide.none,
+                ),
                 contentPadding:
-                    EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               ),
             ),
-            SizedBox(height: 16),
+            SizedBox(height: 20),
 
-            // 終日スイッチ
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text('終日'),
-              value: _isAllDay,
-              onChanged: (value) {
-                setState(() {
-                  _isAllDay = value;
-                  if (_isAllDay) {
-                    // 終日ONの場合、時刻を00:00にリセット
-                    _startDateTime = DateTime(
-                      _startDateTime.year,
-                      _startDateTime.month,
-                      _startDateTime.day,
-                    );
-                    if (_endDateTime != null) {
-                      _endDateTime = DateTime(
-                        _endDateTime!.year,
-                        _endDateTime!.month,
-                        _endDateTime!.day,
-                      );
-                    }
-                  }
-                });
-              },
-            ),
-            SizedBox(height: 8),
+            // 2. 日時設定エリア（まとまったコンポーネント）
+            Container(
+              padding: EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.grey[50],
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.grey[300]!),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 終日スイッチ
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      '終日',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    value: _isAllDay,
+                    onChanged: (value) {
+                      setState(() {
+                        _isAllDay = value;
+                        if (_isAllDay) {
+                          // 終日ONの場合、時刻を00:00にリセット
+                          _startDateTime = DateTime(
+                            _startDateTime.year,
+                            _startDateTime.month,
+                            _startDateTime.day,
+                          );
+                          if (_endDateTime != null) {
+                            _endDateTime = DateTime(
+                              _endDateTime!.year,
+                              _endDateTime!.month,
+                              _endDateTime!.day,
+                            );
+                          }
+                        }
+                      });
+                    },
+                  ),
+                  SizedBox(height: 12),
 
-            // 開始日時（コンパクトなUI）
-            Row(
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  // 日付・時刻を1行で表示
+                  Row(
                     children: [
-                      Text(
-                        '開始',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.black87,
+                      // 日付ボタン
+                      Expanded(
+                        child: _buildDateTimeButton(
+                          icon: Icons.calendar_today,
+                          label: _formatDate(_startDateTime),
+                          onTap: () => _selectDate(true),
                         ),
                       ),
-                      SizedBox(height: 4),
-                      InkWell(
-                        onTap: () => _selectDate(true),
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 10),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey[400]!),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                _formatDate(_startDateTime),
-                                style: TextStyle(
-                                    fontSize: 15, color: Colors.black),
-                              ),
-                              Icon(Icons.calendar_today,
-                                  size: 16, color: Colors.grey),
-                            ],
+                      if (!_isAllDay) ...[
+                        SizedBox(width: 8),
+                        // 開始時刻
+                        Expanded(
+                          child: _buildDateTimeButton(
+                            icon: Icons.access_time,
+                            label: _formatTime(_startDateTime),
+                            onTap: () => _selectTime(true),
                           ),
                         ),
-                      ),
+                        SizedBox(width: 8),
+                        Text('-',
+                            style: TextStyle(fontSize: 18, color: Colors.grey)),
+                        SizedBox(width: 8),
+                        // 終了時刻
+                        Expanded(
+                          child: _buildDateTimeButton(
+                            icon: Icons.access_time,
+                            label: _endDateTime != null
+                                ? _formatTime(_endDateTime!)
+                                : _formatTime(_startDateTime),
+                            onTap: () => _selectTime(false),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
-                ),
-                if (!_isAllDay) ...[
-                  SizedBox(width: 12),
-                  Expanded(
-                    flex: 1,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  if (_isAllDay && _endDateTime != null) ...[
+                    SizedBox(height: 8),
+                    Row(
                       children: [
-                        Text(
-                          '時刻',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.black87,
-                          ),
-                        ),
-                        SizedBox(height: 4),
-                        InkWell(
-                          onTap: () => _selectTime(true),
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 10),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: Colors.grey[400]!),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  _formatTime(_startDateTime),
-                                  style: TextStyle(
-                                      fontSize: 15, color: Colors.black),
-                                ),
-                                Icon(Icons.access_time,
-                                    size: 16, color: Colors.grey),
-                              ],
-                            ),
+                        Text('〜', style: TextStyle(color: Colors.grey)),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: _buildDateTimeButton(
+                            icon: Icons.calendar_today,
+                            label: _formatDate(_endDateTime!),
+                            onTap: () => _selectDate(false),
                           ),
                         ),
                       ],
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
-            SizedBox(height: 12),
+            SizedBox(height: 20),
 
-            // 終了日時（コンパクトなUI）
-            Row(
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '終了',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.black87,
-                        ),
-                      ),
-                      SizedBox(height: 4),
-                      InkWell(
-                        onTap: () => _selectDate(false),
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 10),
-                          decoration: BoxDecoration(
-                            border: Border.all(color: Colors.grey[400]!),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                _endDateTime != null
-                                    ? _formatDate(_endDateTime!)
-                                    : _formatDate(_startDateTime),
-                                style: TextStyle(
-                                    fontSize: 15, color: Colors.black),
-                              ),
-                              Icon(Icons.calendar_today,
-                                  size: 16, color: Colors.grey),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+            // 3. 参加者（今回は場所のまま）
+            TextField(
+              controller: _locationController,
+              style: TextStyle(color: Colors.black, fontSize: 16),
+              decoration: InputDecoration(
+                labelText: '場所',
+                hintText: '場所を入力（任意）',
+                prefixIcon: Icon(Icons.place, color: Colors.grey),
+                filled: true,
+                fillColor: Colors.grey[100],
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide.none,
                 ),
-                if (!_isAllDay) ...[
-                  SizedBox(width: 12),
-                  Expanded(
-                    flex: 1,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '時刻',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.black87,
-                          ),
-                        ),
-                        SizedBox(height: 4),
-                        InkWell(
-                          onTap: () => _selectTime(false),
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 10),
-                            decoration: BoxDecoration(
-                              border: Border.all(color: Colors.grey[400]!),
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  _endDateTime != null
-                                      ? _formatTime(_endDateTime!)
-                                      : _formatTime(_startDateTime),
-                                  style: TextStyle(
-                                      fontSize: 15, color: Colors.black),
-                                ),
-                                Icon(Icons.access_time,
-                                    size: 16, color: Colors.grey),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
+                contentPadding:
+                    EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              ),
             ),
             SizedBox(height: 16),
 
-            // 説明（編集可能）
-            Text(
-              '説明',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.black,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            SizedBox(height: 8),
+            // 4. 説明（ラベルを内部に）
             TextField(
               controller: _descriptionController,
               maxLines: 3,
-              style: TextStyle(
-                color: Colors.black, // 入力する文字の色を黒に設定
-                fontSize: 16,
-              ),
+              style: TextStyle(color: Colors.black, fontSize: 16),
               decoration: InputDecoration(
+                labelText: '説明',
                 hintText: '予定の説明を入力（任意）',
-                hintStyle: TextStyle(color: Colors.black54),
-                border: OutlineInputBorder(),
+                alignLabelWithHint: true,
+                filled: true,
+                fillColor: Colors.grey[100],
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide.none,
+                ),
                 contentPadding:
-                    EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               ),
             ),
-            SizedBox(height: 16),
+            SizedBox(height: 20),
 
-            // リマインダー編集セクション
-            Text(
-              'リマインダー',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.black,
-                fontWeight: FontWeight.w600,
+            // 5. リマインダー（改善版）
+            Container(
+              padding: EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.grey[50],
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.grey[300]!),
               ),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text('リマインダーを設定する'),
-              value: _enableReminder,
-              onChanged: (value) {
-                setState(() {
-                  _enableReminder = value;
-                });
-              },
-            ),
-            if (_enableReminder) ...[
-              SizedBox(height: 8),
-              Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: TextField(
-                      controller:
-                          TextEditingController(text: _reminderHours.toString())
-                            ..selection = TextSelection.fromPosition(
-                              TextPosition(
-                                  offset: _reminderHours.toString().length),
-                            ),
-                      keyboardType: TextInputType.number,
-                      style: TextStyle(color: Colors.black),
-                      decoration: InputDecoration(
-                        labelText: '何時間前に通知',
-                        border: OutlineInputBorder(),
-                        contentPadding:
-                            EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                        suffixText: '時間前',
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      'リマインダー',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
                       ),
+                    ),
+                    subtitle: _enableReminder
+                        ? Text(_reminderPreset, style: TextStyle(fontSize: 13))
+                        : null,
+                    value: _enableReminder,
+                    onChanged: (value) {
+                      setState(() {
+                        _enableReminder = value;
+                      });
+                    },
+                  ),
+                  if (_enableReminder) ...[
+                    SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      value: _reminderPreset,
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: Colors.white,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide(color: Colors.grey[300]!),
+                        ),
+                        contentPadding:
+                            EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      ),
+                      items: ['10分前', '1時間前', '1日前', 'カスタム']
+                          .map((preset) => DropdownMenuItem(
+                                value: preset,
+                                child: Text(preset),
+                              ))
+                          .toList(),
                       onChanged: (value) {
-                        final hours = int.tryParse(value);
-                        if (hours != null && hours >= 0) {
-                          setState(() {
-                            _reminderHours = hours;
-                          });
-                        }
+                        setState(() {
+                          _reminderPreset = value!;
+                          _isCustomReminder = value == 'カスタム';
+
+                          // プリセット値を分数に変換
+                          if (value == '10分前') {
+                            _reminderMinutes = 10;
+                          } else if (value == '1時間前') {
+                            _reminderMinutes = 60;
+                          } else if (value == '1日前') {
+                            _reminderMinutes = 1440;
+                          }
+                        });
                       },
                     ),
-                  ),
+                    if (_isCustomReminder) ...[
+                      SizedBox(height: 12),
+                      TextField(
+                        keyboardType: TextInputType.number,
+                        style: TextStyle(color: Colors.black),
+                        decoration: InputDecoration(
+                          labelText: '通知時間（分）',
+                          filled: true,
+                          fillColor: Colors.white,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          contentPadding: EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 12),
+                          suffixText: '分前',
+                        ),
+                        onChanged: (value) {
+                          final minutes = int.tryParse(value);
+                          if (minutes != null && minutes >= 0) {
+                            setState(() {
+                              _reminderMinutes = minutes;
+                            });
+                          }
+                        },
+                      ),
+                    ],
+                  ],
                 ],
               ),
-            ],
-            SizedBox(height: 16),
+            ),
+            SizedBox(height: 24),
 
-            SizedBox(height: 8),
-            // ボタン
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    widget.uiService.clearEventProposal();
-                  },
-                  child: Text(
-                    'キャンセル',
-                    style: TextStyle(fontSize: 16, color: Colors.black),
+            // 6. アクションボタン（強調版）
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton.icon(
+                onPressed: _handleConfirm,
+                icon: Icon(Icons.add, color: Colors.white),
+                label: Text(
+                  '追加する',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
                   ),
                 ),
-                SizedBox(width: 12),
-                ElevatedButton.icon(
-                  onPressed: () {
-                    // 編集された内容で保存
-                    _handleConfirm();
-                  },
-                  icon: Icon(Icons.add),
-                  label: Text('追加する', style: TextStyle(color: Colors.white)),
-                  style: ElevatedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: 2,
+                ),
+              ),
+            ),
+            SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: TextButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                  widget.uiService.clearEventProposal();
+                },
+                child: Text(
+                  'キャンセル',
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: Colors.grey[600],
                   ),
                 ),
-              ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // 日付・時刻ボタンのヘルパーウィジェット
+  Widget _buildDateTimeButton({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: Colors.grey[300]!),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 14, color: Colors.blue),
+            SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Colors.black87,
+                  fontWeight: FontWeight.w500,
+                ),
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
         ),
@@ -592,7 +601,7 @@ class _EditableCalendarEventSheetState
               overrides: [
                 ReminderMethod(
                   method: 'email',
-                  minutes: _reminderHours * 60, // 時間を分に変換
+                  minutes: _reminderMinutes, // 分数をそのまま使用
                 ),
               ],
             )
