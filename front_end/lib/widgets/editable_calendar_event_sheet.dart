@@ -170,6 +170,11 @@ class _EditableCalendarEventSheetState
     return '${dateTime.year}/${dateTime.month}/${dateTime.day}';
   }
 
+  // 日付を短縮形式でフォーマット（月/日のみ）
+  String _formatDateShort(DateTime dateTime) {
+    return '${dateTime.month}/${dateTime.day}';
+  }
+
   // 時間を読みやすい形式にフォーマット
   String _formatTime(DateTime dateTime) {
     return '${dateTime.hour}:${dateTime.minute.toString().padLeft(2, '0')}';
@@ -245,6 +250,7 @@ class _EditableCalendarEventSheetState
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
+                        color: Colors.black87,
                       ),
                     ),
                     value: _isAllDay,
@@ -278,7 +284,7 @@ class _EditableCalendarEventSheetState
                       Expanded(
                         child: _buildDateTimeButton(
                           icon: Icons.calendar_today,
-                          label: _formatDate(_startDateTime),
+                          label: _isAllDay ? _formatDate(_startDateTime) : _formatDateShort(_startDateTime),
                           onTap: () => _selectDate(true),
                         ),
                       ),
