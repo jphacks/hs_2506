@@ -42,6 +42,20 @@ func SummarizeHandler(w http.ResponseWriter, r *http.Request) {
 			return "なし"
 		}())
 
+	// Notionにページを作成
+	if cfg.APIKey.Notion != "" && cfg.Notion.DatabaseID != "" {
+		notionService := service.NewNotionService(cfg.APIKey.Notion, cfg.Notion.DatabaseID)
+		notionPage, err := notionService.CreateSummaryPage(req.Text, req.Keyword, result.SummaryText)
+		if err != nil {
+			log.Printf("Notion ページ作成エラー: %v", err)
+			// Notionの失敗は要約処理全体を止めない
+		} else {
+			log.Printf("Notion ページ作成成功: %s", notionPage.URL)
+		}
+	} else {
+		log.Println("Notion設定が不完全のため、ページ作成をスキップ")
+	}
+
 	// フロントエンドが期待する形式で結合したレスポンスを作成
 	response := createCombinedResponse(result)
 	
