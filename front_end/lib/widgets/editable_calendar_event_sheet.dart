@@ -336,7 +336,10 @@ class _EditableCalendarEventSheetState
                 final index = entry.key;
                 final email = entry.value;
                 return Chip(
-                  label: Text(email, style: TextStyle(fontSize: 12)),
+                  label: Text(
+                    email,
+                    style: TextStyle(fontSize: 12),
+                  ),
                   deleteIcon: Icon(Icons.close, size: 16),
                   onDeleted: () {
                     setState(() {
@@ -410,14 +413,15 @@ class _EditableCalendarEventSheetState
                     child: Row(
                       children: [
                         Expanded(
-                          flex: 2,
+                          flex: 3,
                           child: DropdownButtonFormField<String>(
                             value: reminder.method,
                             decoration: InputDecoration(
-                              labelText: '通知方法',
+                              labelText: '方法',
                               border: OutlineInputBorder(),
                               contentPadding: EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 8),
+                                  horizontal: 8, vertical: 8),
+                              isDense: true,
                             ),
                             items: [
                               DropdownMenuItem(
@@ -450,10 +454,11 @@ class _EditableCalendarEventSheetState
                             keyboardType: TextInputType.number,
                             style: TextStyle(color: Colors.black),
                             decoration: InputDecoration(
-                              labelText: '何分前',
+                              labelText: '分前',
                               border: OutlineInputBorder(),
                               contentPadding: EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 8),
+                                  horizontal: 8, vertical: 8),
+                              isDense: true,
                             ),
                             onChanged: (value) {
                               final minutes = int.tryParse(value);
@@ -466,9 +471,12 @@ class _EditableCalendarEventSheetState
                             },
                           ),
                         ),
-                        SizedBox(width: 8),
+                        SizedBox(width: 4),
                         IconButton(
-                          icon: Icon(Icons.delete, color: Colors.redAccent),
+                          icon: Icon(Icons.delete,
+                              color: Colors.redAccent, size: 20),
+                          padding: EdgeInsets.all(4),
+                          constraints: BoxConstraints(),
                           onPressed: () {
                             setState(() {
                               _customReminders.removeAt(index);
@@ -480,7 +488,7 @@ class _EditableCalendarEventSheetState
                   );
                 }).toList(),
               ),
-              SizedBox(height: 8),
+              /* SizedBox(height: 8),
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
@@ -488,7 +496,7 @@ class _EditableCalendarEventSheetState
                   icon: Icon(Icons.add_alert),
                   label: Text('リマインダーを追加'),
                 ),
-              ),
+              ), */
             ],
             SizedBox(height: 16),
 
@@ -547,11 +555,11 @@ class _EditableCalendarEventSheetState
   }
 
   // リマインダーを追加
-  void _addReminder() {
+  /* void _addReminder() {
     setState(() {
       _customReminders.add(_ReminderEntry(method: 'popup', minutes: 30));
     });
-  }
+  } */
 
   // 確認処理
   void _handleConfirm() {
