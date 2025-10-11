@@ -16,15 +16,16 @@ class GoogleHttpClient extends http.BaseClient {
 
 class GoogleCalendarService {
   final GoogleSignIn _googleSignIn = GoogleSignIn(
-    clientId: dotenv.env['GOOGLE_CLIENT_ID'],
+    serverClientId:
+        dotenv.env['GOOGLE_CLIENT_ID'], // AndroidではserverClientIdを使用
     scopes: [cal.CalendarApi.calendarScope],
   );
 
   /// GoogleSignInAccount → 認証ヘッダーつき HTTP クライアント を返す
   Future<http.Client> _getClient() async {
     // (1) 既存ユーザー or サイレントサインイン
-    GoogleSignInAccount? account = _googleSignIn.currentUser
-        ?? await _googleSignIn.signInSilently();
+    GoogleSignInAccount? account =
+        _googleSignIn.currentUser ?? await _googleSignIn.signInSilently();
     // (2) 取れなければ明示的にサインイン
     account ??= await _googleSignIn.signIn();
     if (account == null) {
@@ -51,8 +52,10 @@ class GoogleCalendarService {
     final api = cal.CalendarApi(client);
     final event = cal.Event()
       ..summary = summary
-      ..start = cal.EventDateTime(dateTime: eventTime.toUtc(), timeZone: timeZone)
-      ..end   = cal.EventDateTime(dateTime: eventTime.add(duration).toUtc(), timeZone: timeZone);
+      ..start =
+          cal.EventDateTime(dateTime: eventTime.toUtc(), timeZone: timeZone)
+      ..end = cal.EventDateTime(
+          dateTime: eventTime.add(duration).toUtc(), timeZone: timeZone);
     await api.events.insert(event, 'primary');
     client.close();
   }
