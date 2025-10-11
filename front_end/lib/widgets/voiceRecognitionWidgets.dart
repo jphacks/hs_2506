@@ -289,74 +289,134 @@ class VoiceRecognitionWidgets {
             borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
           ),
           padding: EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // タイトル
-              Text(
-                'カレンダーに予定を追加しますか？',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // タイトル
+                Row(
+                  children: [
+                    Icon(Icons.calendar_today, color: Colors.blue),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'カレンダーに予定を追加しますか？',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              SizedBox(height: 16),
-              // 予定のタイトル
-              Text(
-                '予定名',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey[600],
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              SizedBox(height: 4),
-              Text(
-                proposal.summary,
-                style: TextStyle(fontSize: 16),
-              ),
-              SizedBox(height: 16),
-              // 開始日時
-              Text(
-                '開始日時',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey[600],
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              SizedBox(height: 4),
-              Text(
-                _formatDateTime(proposal.start),
-                style: TextStyle(fontSize: 16),
-              ),
-              SizedBox(height: 24),
-              // ボタン
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  // キャンセルボタン
-                  TextButton(
-                    onPressed: () {
-                      Navigator.pop(bottomSheetContext); // ボトムシートを閉じる
-                      uiService.clearEventProposal(); // 提案をクリア
-                    },
-                    child: Text('キャンセル'),
-                  ),
-                  SizedBox(width: 8),
-                  // 追加ボタン
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.pop(bottomSheetContext); // ボトムシートを閉じる
-                      uiService.clearEventProposal(); // 提案をクリア
-                      onConfirm(); // カレンダー登録処理を実行
-                    },
-                    child: Text('追加する'),
-                  ),
+                Divider(height: 24, thickness: 1),
+
+                // 予定のタイトル
+                _buildFieldLabel('予定名'),
+                _buildFieldValue(proposal.summary),
+                SizedBox(height: 16),
+
+                // 開始日時
+                _buildFieldLabel('開始日時'),
+                _buildFieldValue(_formatDateTime(proposal.start)),
+                SizedBox(height: 16),
+
+                // 終了日時（存在する場合のみ表示）
+                if (proposal.end != null) ...[
+                  _buildFieldLabel('終了日時'),
+                  _buildFieldValue(_formatDateTime(proposal.end!)),
+                  SizedBox(height: 16),
                 ],
-              ),
-            ],
+
+                // 説明（存在する場合のみ表示）
+                if (proposal.description != null) ...[
+                  _buildFieldLabel('説明'),
+                  _buildFieldValue(proposal.description!),
+                  SizedBox(height: 16),
+                ],
+
+                // 場所（存在する場合のみ表示）
+                if (proposal.location != null) ...[
+                  _buildFieldLabel('場所'),
+                  Row(
+                    children: [
+                      Icon(Icons.location_on, size: 16, color: Colors.red),
+                      SizedBox(width: 4),
+                      Expanded(child: _buildFieldValue(proposal.location!)),
+                    ],
+                  ),
+                  SizedBox(height: 16),
+                ],
+
+                // 参加者（存在する場合のみ表示）
+                if (proposal.attendees != null && proposal.attendees!.isNotEmpty) ...[
+                  _buildFieldLabel('参加者 (${proposal.attendees!.length}名)'),
+                  SizedBox(height: 4),
+                  Container(
+                    padding: EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.blue[50],
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: proposal.attendees!.map((email) {
+                        return Padding(
+                          padding: EdgeInsets.symmetric(vertical: 2),
+                          child: Row(
+                            children: [
+                              Icon(Icons.person, size: 16, color: Colors.blue),
+                              SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  email,
+                                  style: TextStyle(fontSize: 14),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                  SizedBox(height: 16),
+                ],
+
+                SizedBox(height: 8),
+                // ボタン
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    // キャンセルボタン
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pop(bottomSheetContext);
+                        uiService.clearEventProposal();
+                      },
+                      child: Text(
+                        'キャンセル',
+                        style: TextStyle(fontSize: 16),
+                      ),
+                    ),
+                    SizedBox(width: 12),
+                    // 追加ボタン
+                    ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.pop(bottomSheetContext);
+                        uiService.clearEventProposal();
+                        onConfirm();
+                      },
+                      icon: Icon(Icons.add),
+                      label: Text('追加する'),
+                      style: ElevatedButton.styleFrom(
+                        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -366,5 +426,28 @@ class VoiceRecognitionWidgets {
   // 日時を読みやすい形式にフォーマットする関数
   static String _formatDateTime(DateTime dateTime) {
     return '${dateTime.year}年${dateTime.month}月${dateTime.day}日 ${dateTime.hour}:${dateTime.minute.toString().padLeft(2, '0')}';
+  }
+
+  // フィールドラベルを構築するヘルパーメソッド
+  static Widget _buildFieldLabel(String label) {
+    return Text(
+      label,
+      style: TextStyle(
+        fontSize: 14,
+        color: Colors.grey[600],
+        fontWeight: FontWeight.w600,
+      ),
+    );
+  }
+
+  // フィールド値を構築するヘルパーメソッド
+  static Widget _buildFieldValue(String value) {
+    return Text(
+      value,
+      style: TextStyle(
+        fontSize: 16,
+        color: Colors.black87,
+      ),
+    );
   }
 }
