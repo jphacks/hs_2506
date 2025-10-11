@@ -15,7 +15,7 @@ func NewRouter() *mux.Router {
 	r.Use(middleware.CORSHandler)
 
 	// 要約エンドポイント
-	r.HandleFunc("/summarize", middleware.Authenticate(handler.SummarizeHandler)).Methods(http.MethodPost)
+	r.HandleFunc("/summarize", middleware.Authenticate(handler.SummarizeHandler)).Methods(http.MethodPost, http.MethodOptions)
 
 	return r
 }
