@@ -306,6 +306,7 @@ class VoiceRecognitionWidgets {
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
+                          color: Colors.black87,
                         ),
                       ),
                     ),
@@ -351,7 +352,8 @@ class VoiceRecognitionWidgets {
                 ],
 
                 // 参加者（存在する場合のみ表示）
-                if (proposal.attendees != null && proposal.attendees!.isNotEmpty) ...[
+                if (proposal.attendees != null &&
+                    proposal.attendees!.isNotEmpty) ...[
                   _buildFieldLabel('参加者 (${proposal.attendees!.length}名)'),
                   SizedBox(height: 4),
                   Container(
@@ -372,7 +374,8 @@ class VoiceRecognitionWidgets {
                               Expanded(
                                 child: Text(
                                   email,
-                                  style: TextStyle(fontSize: 14),
+                                  style: TextStyle(
+                                      fontSize: 14, color: Colors.black),
                                 ),
                               ),
                             ],
@@ -397,7 +400,8 @@ class VoiceRecognitionWidgets {
                       ),
                       child: Row(
                         children: [
-                          Icon(Icons.notifications, size: 16, color: Colors.orange),
+                          Icon(Icons.notifications,
+                              size: 16, color: Colors.orange),
                           SizedBox(width: 8),
                           Text(
                             'デフォルト設定を使用',
@@ -416,7 +420,8 @@ class VoiceRecognitionWidgets {
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        children: proposal.reminders!.overrides!.map((reminder) {
+                        children:
+                            proposal.reminders!.overrides!.map((reminder) {
                           return Padding(
                             padding: EdgeInsets.symmetric(vertical: 2),
                             child: Row(
@@ -432,7 +437,8 @@ class VoiceRecognitionWidgets {
                                 Expanded(
                                   child: Text(
                                     _formatReminderTime(reminder.minutes),
-                                    style: TextStyle(fontSize: 14),
+                                    style: TextStyle(
+                                        fontSize: 14, color: Colors.black),
                                   ),
                                 ),
                               ],
@@ -471,7 +477,8 @@ class VoiceRecognitionWidgets {
                       icon: Icon(Icons.add),
                       label: Text('追加する'),
                       style: ElevatedButton.styleFrom(
-                        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                       ),
                     ),
                   ],
