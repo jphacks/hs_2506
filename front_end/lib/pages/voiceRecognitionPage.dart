@@ -252,11 +252,32 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
                                 icon: Icon(Icons.calendar_today,
                                     color: Colors.white),
                                 label: Text(
-                                  '【テスト】詳細データでボトムシート表示',
+                                  '【テスト】モックデータでボトムシート表示',
                                   style: TextStyle(color: Colors.white),
                                 ),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.deepOrange,
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 20, vertical: 14),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(height: 12),
+                              // 【テスト用】バックエンドからデータ取得ボタン
+                              ElevatedButton.icon(
+                                onPressed: () {
+                                  _testBackendData(context, uiService);
+                                },
+                                icon: Icon(Icons.cloud_download,
+                                    color: Colors.white),
+                                label: Text(
+                                  '【テスト】バックエンドから取得',
+                                  style: TextStyle(color: Colors.white),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.blue,
                                   padding: EdgeInsets.symmetric(
                                       horizontal: 20, vertical: 14),
                                   shape: RoundedRectangleBorder(
