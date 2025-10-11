@@ -650,6 +650,7 @@ class _EditableCalendarEventSheetState
 
     Navigator.pop(context);
     widget.onConfirm(updatedProposal);
-    widget.uiService.clearEventProposal();
+    // 次のイベントを表示（キューが空なら何もしない）
+    widget.uiService.confirmAndNext();
   }
 }

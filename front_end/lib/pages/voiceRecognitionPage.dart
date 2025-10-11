@@ -164,9 +164,6 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
                   // TODO: 実際にカレンダーに登録する処理（あとで実装）
                   print('カレンダーに登録: ${updatedProposal.summary}');
                   // ここで updatedProposal をバックエンドやカレンダーAPIに渡す
-
-                  // 次のイベントを表示
-                  uiService.confirmAndNext();
                 },
               );
             });
