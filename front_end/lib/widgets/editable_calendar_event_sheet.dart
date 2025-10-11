@@ -27,12 +27,9 @@ class _EditableCalendarEventSheetState
   late TextEditingController _summaryController;
   late TextEditingController _descriptionController;
   late TextEditingController _locationController;
-  late TextEditingController _newAttendeeController;
   late DateTime _startDateTime;
   late DateTime? _endDateTime;
 
-  // 参加者とリマインダーをローカルで管理
-  final List<String> _attendees = [];
   bool _enableReminder = false; // デフォルトはオフ
   int _reminderHours = 1; // デフォルトは1時間前
 
@@ -48,12 +45,6 @@ class _EditableCalendarEventSheetState
     _locationController = TextEditingController(
       text: widget.proposal.location ?? '',
     );
-    _newAttendeeController = TextEditingController();
-
-    // 参加者をコピー
-    if (widget.proposal.attendees != null) {
-      _attendees.addAll(widget.proposal.attendees!);
-    }
 
     // 日時の初期化
     _startDateTime = widget.proposal.start.toDateTime ?? DateTime.now();
@@ -79,7 +70,6 @@ class _EditableCalendarEventSheetState
     _summaryController.dispose();
     _descriptionController.dispose();
     _locationController.dispose();
-    _newAttendeeController.dispose();
     super.dispose();
   }
 
@@ -292,35 +282,6 @@ class _EditableCalendarEventSheetState
             ),
             SizedBox(height: 16),
 
-            // 場所（編集可能）
-            Text(
-              '場所',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.black,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            SizedBox(height: 8),
-            TextField(
-              controller: _locationController,
-              style: TextStyle(
-                color: Colors.black, // 入力する文字の色を黒に設定
-                fontSize: 16,
-              ),
-              decoration: InputDecoration(
-                hintText: '場所を入力（任意）',
-                hintStyle: TextStyle(color: Colors.black54),
-                prefixIcon: Icon(Icons.location_on, color: Colors.red),
-                border: OutlineInputBorder(),
-                contentPadding:
-                    EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              ),
-            ),
-            SizedBox(height: 16),
-
-            SizedBox(height: 16),
-
             // リマインダー編集セクション
             Text(
               'リマインダー',
@@ -440,7 +401,6 @@ class _EditableCalendarEventSheetState
       location: _locationController.text.trim().isEmpty
           ? null
           : _locationController.text.trim(),
-      attendees: _attendees.isEmpty ? null : _attendees,
       reminders: _enableReminder
           ? Reminders(
               useDefault: false,
