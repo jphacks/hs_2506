@@ -28,6 +28,22 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
     showKeywordSettingDialog(context);
   }
 
+  // 【テスト用】詳細なモックデータでボトムシートを表示する関数
+  void _showTestBottomSheet(VoiceRecognitionUIService uiService) {
+    // 充実したモックデータを作成
+    final testProposal = CalendarEventProposal(
+      summary: 'プロジェクトキックオフミーティング',
+      start: DateTime.now().add(Duration(days: 1, hours: 10)), // 明日の10時間後
+      end: DateTime.now().add(Duration(days: 1, hours: 11, minutes: 30)), // 1.5時間後まで
+      description: 'Q1の新プロジェクトについての初回ミーティングです。\n全メンバー参加必須。',
+      location: '本社3F 会議室A',
+      attendees: ['tanaka@example.com', 'suzuki@example.com', 'sato@example.com'],
+    );
+
+    // UIサービス経由でイベント提案を設定
+    uiService.proposeCalendarEvent(testProposal);
+  }
+
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
@@ -130,6 +146,25 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
                               VoiceRecognitionWidgets.buildClassDropdown(
                                 context: context,
                                 classProvider: classProvider,
+                              ),
+                              SizedBox(height: 30),
+                              // 【テスト用】ボトムシート表示ボタン
+                              ElevatedButton.icon(
+                                onPressed: () {
+                                  _showTestBottomSheet(uiService);
+                                },
+                                icon: Icon(Icons.calendar_today, color: Colors.white),
+                                label: Text(
+                                  '【テスト】詳細データでボトムシート表示',
+                                  style: TextStyle(color: Colors.white),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.deepOrange,
+                                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
                               ),
                             ],
                           ),
