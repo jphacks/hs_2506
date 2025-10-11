@@ -69,6 +69,76 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
     uiService.proposeCalendarEvent(testProposal);
   }
 
+  // 【テスト用】バックエンドからデータを取得してボトムシートを表示する関数
+  Future<void> _testBackendData(
+      BuildContext context, VoiceRecognitionUIService uiService) async {
+    final backendService = BackendTestService();
+
+    // ローディング表示
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => Center(
+        child: Container(
+          padding: EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 16),
+              Text('バックエンドからデータ取得中...', style: TextStyle(color: Colors.black)),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    try {
+      // バックエンドからカレンダーイベントを取得
+      final events = await backendService.runTestCase();
+
+      // ローディング閉じる
+      Navigator.pop(context);
+
+      if (events.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('カレンダーイベントが取得できませんでした'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+        return;
+      }
+
+      // 成功メッセージ
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('✅ ${events.length}個のイベントを取得しました！'),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      // 最初のイベントをボトムシートで表示
+      uiService.proposeCalendarEvent(events.first);
+    } catch (e) {
+      // ローディング閉じる
+      Navigator.pop(context);
+
+      // エラー表示
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('❌ エラー: $e'),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 5),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
