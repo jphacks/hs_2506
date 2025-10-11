@@ -236,7 +236,7 @@ class _EditableCalendarEventSheetState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // 終日スイッチ
-                        SwitchListTile(
+                        CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           title: Text(
                             '終日',
@@ -247,9 +247,9 @@ class _EditableCalendarEventSheetState
                             ),
                           ),
                           value: _isAllDay,
-                          onChanged: (value) {
+                          onChanged: (bool? value) {
                             setState(() {
-                              _isAllDay = value;
+                              _isAllDay = value ?? false;
                               if (_isAllDay) {
                                 // 終日ONの場合、時刻を00:00にリセット
                                 _startDateTime = DateTime(
@@ -267,6 +267,7 @@ class _EditableCalendarEventSheetState
                               }
                             });
                           },
+                          controlAffinity: ListTileControlAffinity.leading,
                         ),
                         SizedBox(height: 12),
 
@@ -396,7 +397,8 @@ class _EditableCalendarEventSheetState
                               fillColor: Colors.white,
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(8),
-                                borderSide: BorderSide(color: Colors.grey[300]!),
+                                borderSide:
+                                    BorderSide(color: Colors.grey[300]!),
                               ),
                               contentPadding: EdgeInsets.symmetric(
                                   horizontal: 12, vertical: 8),
