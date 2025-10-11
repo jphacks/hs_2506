@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 	"taskEcho/back_end/internal/config"
@@ -25,8 +26,37 @@ func SummarizeHandler(w http.ResponseWriter, r *http.Request) {
 
 	cfg := config.New()
 	
-	// 2段階処理で要約とカレンダーイベント抽出
-	result, err := service.GetTwoStageSummaryWithEvents(req.Text, req.Keyword, cfg.APIKey.Gemini)
+	// Notionから最新ページのコンテンツを取得（設定がある場合）
+	var notionContent string
+	if cfg.APIKey.Notion != "" && cfg.Notion.DatabaseID != "" {
+		notionService := service.NewNotionService(cfg.APIKey.Notion, cfg.Notion.DatabaseID)
+		
+		// 最新ページを取得
+		latestPage, err := notionService.GetLatestPage()
+		if err != nil {
+			log.Printf("Notion 最新ページ取得エラー: %v", err)
+			// エラーが発生しても処理は継続
+		} else {
+			// ページのコンテンツを取得
+			content, err := notionService.GetPageContent(latestPage.ID)
+			if err != nil {
+				log.Printf("Notion ページコンテンツ取得エラー: %v", err)
+			} else {
+				notionContent = content
+				log.Printf("Notion 最新ページコンテンツ取得成功: 長さ=%d文字", len(notionContent))
+			}
+		}
+	}
+
+	// 文字起こしデータとNotionコンテンツを統合
+	combinedText := req.Text
+	if notionContent != "" {
+		combinedText = fmt.Sprintf("【Notionメモ】\n%s\n\n【文字起こし】\n%s", notionContent, req.Text)
+		log.Printf("テキスト統合完了: 総文字数=%d", len(combinedText))
+	}
+	
+	// 2段階処理で要約とカレンダーイベント抽出（統合されたテキストを使用）
+	result, err := service.GetTwoStageSummaryWithEvents(combinedText, req.Keyword, cfg.APIKey.Gemini)
 	if err != nil {
 		log.Printf("2段階要約エラー: %v", err)
 		http.Error(w, "Failed to process: "+err.Error(), http.StatusInternalServerError)

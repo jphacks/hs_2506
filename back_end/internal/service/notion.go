@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"strings"
 	"taskEcho/back_end/internal/model"
 	"time"
 )
@@ -199,4 +200,123 @@ func (ns *NotionService) createPage(pageRequest model.NotionCreatePageRequest) (
 	log.Printf("Notion ページ作成成功: ID=%s, URL=%s", pageResp.ID, pageResp.URL)
 
 	return &pageResp, nil
+}
+
+// GetLatestPage は最新のページを取得する
+func (ns *NotionService) GetLatestPage() (*model.NotionPage, error) {
+	// 最新のページを取得するクエリを作成
+	queryRequest := model.NotionQueryRequest{
+		Sorts: []model.NotionSort{
+			{
+				Timestamp: "last_edited_time",
+				Direction: "descending",
+			},
+		},
+		PageSize: 1,
+	}
+
+	// JSONエンコード
+	jsonData, err := json.Marshal(queryRequest)
+	if err != nil {
+		return nil, fmt.Errorf("failed to marshal query request: %w", err)
+	}
+
+	log.Printf("Notion Query API リクエスト: %s", string(jsonData))
+
+	// HTTPリクエストを作成
+	url := fmt.Sprintf("https://api.notion.com/v1/databases/%s/query", ns.DatabaseID)
+	req, err := http.NewRequest("POST", url, bytes.NewBuffer(jsonData))
+	if err != nil {
+		return nil, fmt.Errorf("failed to create query request: %w", err)
+	}
+
+	// ヘッダーを設定
+	req.Header.Set("Authorization", "Bearer "+ns.APIKey)
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Notion-Version", "2022-06-28")
+
+	// HTTPクライアントでリクエストを送信
+	client := &http.Client{
+		Timeout: 30 * time.Second,
+	}
+
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("failed to send query request: %w", err)
+	}
+	defer resp.Body.Close()
+
+	// レスポンスをデコード
+	if resp.StatusCode >= 400 {
+		var errorResp model.NotionErrorResponse
+		if err := json.NewDecoder(resp.Body).Decode(&errorResp); err != nil {
+			return nil, fmt.Errorf("notion query API error (status %d): failed to decode error response", resp.StatusCode)
+		}
+		return nil, fmt.Errorf("notion query API error: %s (code: %s)", errorResp.Message, errorResp.Code)
+	}
+
+	var queryResp model.NotionQueryResponse
+	if err := json.NewDecoder(resp.Body).Decode(&queryResp); err != nil {
+		return nil, fmt.Errorf("failed to decode query response: %w", err)
+	}
+
+	if len(queryResp.Results) == 0 {
+		return nil, fmt.Errorf("no pages found in database")
+	}
+
+	latestPage := &queryResp.Results[0]
+	log.Printf("最新ページ取得成功: ID=%s, 最終更新=%s", latestPage.ID, latestPage.LastEditedTime.Format("2006-01-02 15:04:05"))
+
+	return latestPage, nil
+}
+
+// GetPageContent はページのコンテンツを取得する
+func (ns *NotionService) GetPageContent(pageID string) (string, error) {
+	// HTTPリクエストを作成
+	url := fmt.Sprintf("https://api.notion.com/v1/blocks/%s/children", pageID)
+	req, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return "", fmt.Errorf("failed to create content request: %w", err)
+	}
+
+	// ヘッダーを設定
+	req.Header.Set("Authorization", "Bearer "+ns.APIKey)
+	req.Header.Set("Notion-Version", "2022-06-28")
+
+	// HTTPクライアントでリクエストを送信
+	client := &http.Client{
+		Timeout: 30 * time.Second,
+	}
+
+	resp, err := client.Do(req)
+	if err != nil {
+		return "", fmt.Errorf("failed to send content request: %w", err)
+	}
+	defer resp.Body.Close()
+
+	// レスポンスをデコード
+	if resp.StatusCode >= 400 {
+		var errorResp model.NotionErrorResponse
+		if err := json.NewDecoder(resp.Body).Decode(&errorResp); err != nil {
+			return "", fmt.Errorf("notion content API error (status %d): failed to decode error response", resp.StatusCode)
+		}
+		return "", fmt.Errorf("notion content API error: %s (code: %s)", errorResp.Message, errorResp.Code)
+	}
+
+	var contentResp model.NotionPageContentResponse
+	if err := json.NewDecoder(resp.Body).Decode(&contentResp); err != nil {
+		return "", fmt.Errorf("failed to decode content response: %w", err)
+	}
+
+	// コンテンツを結合して返す
+	var texts []string
+	for _, block := range contentResp.Results {
+		if block.Type == "paragraph" {
+			for _, richText := range block.Paragraph.RichText {
+				texts = append(texts, richText.Text.Content)
+			}
+		}
+	}
+
+	return strings.Join(texts, ""), nil
 }
