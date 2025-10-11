@@ -467,44 +467,92 @@ class _EditableCalendarEventSheetState
 
   // ヘッダーウィジェット
   Widget _buildHeader() {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // 左側：閉じるボタン
-          IconButton(
-            icon: Icon(Icons.close, color: Colors.black),
-            onPressed: () {
-              Navigator.pop(context);
-              widget.uiService.clearEventProposal();
-            },
-          ),
+    final totalEvents = widget.uiService.currentEventNumber + widget.uiService.eventQueueLength;
+    final hasMultipleEvents = totalEvents > 1;
 
-          // 中央：ドラッグハンドル
-          Container(
-            width: 40,
-            height: 5,
-            decoration: BoxDecoration(
-              color: Colors.grey[300],
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // 左側：閉じるボタン
+              IconButton(
+                icon: Icon(Icons.close, color: Colors.black),
+                onPressed: () {
+                  Navigator.pop(context);
+                  widget.uiService.clearEventQueue();
+                },
+              ),
 
-          // 右側：保存ボタン
-          TextButton(
-            onPressed: _handleConfirm,
-            child: Text(
-              '保存',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.blue,
+              // 中央：進捗表示またはドラッグハンドル
+              if (hasMultipleEvents)
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.blue[50],
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '$totalEvents個中${widget.uiService.currentEventNumber}個目',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.blue[700],
+                    ),
+                  ),
+                )
+              else
+                Container(
+                  width: 40,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+
+              // 右側：保存ボタン
+              TextButton(
+                onPressed: _handleConfirm,
+                child: Text(
+                  '保存',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.blue,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        // スキップボタン（複数イベントがある場合のみ表示）
+        if (widget.uiService.hasMoreEvents)
+          Padding(
+            padding: EdgeInsets.only(left: 16, right: 16, bottom: 8),
+            child: TextButton.icon(
+              onPressed: () {
+                Navigator.pop(context);
+                widget.uiService.skipCurrentEvent();
+              },
+              icon: Icon(Icons.skip_next, size: 18, color: Colors.grey[600]),
+              label: Text(
+                'スキップして次へ',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey[600],
+                ),
+              ),
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               ),
             ),
           ),
-        ],
-      ),
+      ],
     );
   }
 
