@@ -319,69 +319,6 @@ class _EditableCalendarEventSheetState
             ),
             SizedBox(height: 16),
 
-            // 参加者編集セクション
-            Text(
-              '参加者 (${_attendees.length}名)',
-              style: TextStyle(
-                fontSize: 14,
-                color: Colors.black,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            SizedBox(height: 8),
-            // 参加者リスト
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: _attendees.asMap().entries.map((entry) {
-                final index = entry.key;
-                final email = entry.value;
-                return Chip(
-                  label: Text(
-                    email,
-                    style: TextStyle(fontSize: 12),
-                  ),
-                  deleteIcon: Icon(Icons.close, size: 16),
-                  onDeleted: () {
-                    setState(() {
-                      _attendees.removeAt(index);
-                    });
-                  },
-                  backgroundColor: Colors.blue[50],
-                );
-              }).toList(),
-            ),
-            SizedBox(height: 8),
-            // 参加者追加フォーム
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _newAttendeeController,
-                    keyboardType: TextInputType.emailAddress,
-                    style: TextStyle(color: Colors.black, fontSize: 14),
-                    decoration: InputDecoration(
-                      hintText: '参加者のメールアドレス',
-                      hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
-                      border: OutlineInputBorder(),
-                      contentPadding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      prefixIcon: Icon(Icons.person_add, size: 20),
-                    ),
-                  ),
-                ),
-                SizedBox(width: 8),
-                ElevatedButton(
-                  onPressed: _addAttendee,
-                  child: Text('追加'),
-                  style: ElevatedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 16),
-
             SizedBox(height: 16),
 
             // リマインダー編集セクション
@@ -474,25 +411,6 @@ class _EditableCalendarEventSheetState
     );
   }
 
-  // 参加者を追加
-  void _addAttendee() {
-    final email = _newAttendeeController.text.trim();
-    if (email.isEmpty) {
-      return;
-    }
-    // 簡易メールバリデーション
-    if (!_isValidEmail(email)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('正しいメールアドレスを入力してね！')),
-      );
-      return;
-    }
-    setState(() {
-      _attendees.add(email);
-      _newAttendeeController.clear();
-    });
-  }
-
   // 確認処理
   void _handleConfirm() {
     // 予定名チェック
@@ -539,10 +457,5 @@ class _EditableCalendarEventSheetState
     Navigator.pop(context);
     widget.onConfirm(updatedProposal);
     widget.uiService.clearEventProposal();
-  }
-
-  // メールアドレス検証
-  bool _isValidEmail(String email) {
-    return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
   }
 }
