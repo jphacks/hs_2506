@@ -20,8 +20,21 @@ class VoiceRecognitionUIService extends ChangeNotifier {
   // カレンダーイベント提案の状態
   CalendarEventProposal? _pendingEventProposal;
 
+  // イベントキュー（複数イベントの管理用）
+  List<CalendarEventProposal> _eventQueue = [];
+
   /// 現在保留中のカレンダーイベント提案を取得
   CalendarEventProposal? get pendingEventProposal => _pendingEventProposal;
+
+  /// 現在のキューに残っているイベント数を取得
+  int get eventQueueLength => _eventQueue.length;
+
+  /// まだ表示していないイベントがあるかどうか
+  bool get hasMoreEvents => _eventQueue.isNotEmpty;
+
+  /// 現在何個目のイベントを表示しているか（1から始まる）
+  int _totalEventsCount = 0;
+  int get currentEventNumber => _totalEventsCount - _eventQueue.length;
 
   // タイマー関連
   Timer? timer;
@@ -172,6 +185,65 @@ class VoiceRecognitionUIService extends ChangeNotifier {
   void clearEventProposal() {
     _pendingEventProposal = null;
     notifyListeners(); // UIに変更を通知
+  }
+
+  /// 複数のカレンダーイベントをキューに追加して順番に表示する
+  ///
+  /// バックエンドから複数イベントを取得した場合に使用
+  void proposeMultipleEvents(List<CalendarEventProposal> events) {
+    if (events.isEmpty) {
+      print('⚠️ イベントリストが空です');
+      return;
+    }
+
+    _eventQueue.clear(); // 既存のキューをクリア
+    _eventQueue.addAll(events);
+    _totalEventsCount = events.length;
+
+    print('📅 ${events.length}個のイベントをキューに追加しました');
+
+    // 最初のイベントを表示
+    _showNextEvent();
+  }
+
+  /// キューから次のイベントを取り出して表示する（内部用）
+  void _showNextEvent() {
+    if (_eventQueue.isNotEmpty) {
+      _pendingEventProposal = _eventQueue.removeAt(0);
+      notifyListeners();
+      print(
+          '📅 イベント表示 (${currentEventNumber}/${_totalEventsCount}): ${_pendingEventProposal?.summary}');
+    } else {
+      _pendingEventProposal = null;
+      _totalEventsCount = 0;
+      notifyListeners();
+      print('✅ すべてのイベントを処理しました');
+    }
+  }
+
+  /// 現在のイベントをスキップして次のイベントへ
+  ///
+  /// ユーザーが「スキップ」ボタンを押した時に呼ばれる
+  void skipCurrentEvent() {
+    print('⏭️ イベントをスキップ: ${_pendingEventProposal?.summary}');
+    _showNextEvent();
+  }
+
+  /// 現在のイベントを承認して次のイベントへ
+  ///
+  /// カレンダーに登録が成功した後に呼ばれる
+  void confirmAndNext() {
+    print('✅ イベントを承認: ${_pendingEventProposal?.summary}');
+    _showNextEvent();
+  }
+
+  /// イベントキューをすべてクリアする
+  void clearEventQueue() {
+    _eventQueue.clear();
+    _pendingEventProposal = null;
+    _totalEventsCount = 0;
+    notifyListeners();
+    print('🗑️ イベントキューをクリアしました');
   }
 
   // 音声認識の開始
