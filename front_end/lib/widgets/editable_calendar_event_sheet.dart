@@ -198,7 +198,7 @@ class _EditableCalendarEventSheetState
           Divider(height: 1, thickness: 1),
 
           // スクロール可能なコンテンツ
-          Expanded(
+          Flexible(
             child: SingleChildScrollView(
               padding: EdgeInsets.all(20),
               child: Column(
@@ -226,7 +226,7 @@ class _EditableCalendarEventSheetState
 
                   // 2. 日時設定エリア
                   Container(
-                    padding: EdgeInsets.all(16),
+                    padding: EdgeInsets.all(5),
                     decoration: BoxDecoration(
                       color: Colors.grey[50],
                       borderRadius: BorderRadius.circular(12),
@@ -357,7 +357,7 @@ class _EditableCalendarEventSheetState
 
                   // 4. リマインダー
                   Container(
-                    padding: EdgeInsets.all(16),
+                    padding: EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: Colors.grey[50],
                       borderRadius: BorderRadius.circular(12),
@@ -376,11 +376,6 @@ class _EditableCalendarEventSheetState
                               color: Colors.black,
                             ),
                           ),
-                          subtitle: _enableReminder
-                              ? Text(_reminderPreset,
-                                  style: TextStyle(
-                                      fontSize: 13, color: Colors.black))
-                              : null,
                           value: _enableReminder,
                           onChanged: (value) {
                             setState(() {
@@ -389,7 +384,7 @@ class _EditableCalendarEventSheetState
                           },
                         ),
                         if (_enableReminder) ...[
-                          SizedBox(height: 12),
+                          SizedBox(height: 5),
                           DropdownButtonFormField<String>(
                             value: _reminderPreset,
                             decoration: InputDecoration(
