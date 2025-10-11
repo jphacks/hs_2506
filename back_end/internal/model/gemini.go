@@ -32,7 +32,30 @@ type Content struct {
 	Parts []ResponsePart `json:"parts"`
 }
 
+type EventTime struct {
+	DateTime string `json:"dateTime,omitempty"`
+	Date     string `json:"date,omitempty"`
+	TimeZone string `json:"timeZone,omitempty"`
+}
+
+type Reminders struct {
+	UseDefault bool             `json:"useDefault"`
+	Overrides  []ReminderMethod `json:"overrides,omitempty"`
+}
+
+type ReminderMethod struct {
+	Method  string `json:"method"`
+	Minutes int    `json:"minutes"`
+}
+
 type ResponsePart struct {
-	Text    string `json:"text"`
+	SummarizedText    string `json:"summarized_text"`
 	Keyword string `json:"keyword"`
+	Summary     string    `json:"summary"`
+	Description string    `json:"description"`
+	Start       EventTime `json:"start"`
+	End         EventTime `json:"end"`
+	Location    string    `json:"location"`
+	Attendees   []string  `json:"attendees"`
+	Reminders   Reminders `json:"reminders"`
 }
