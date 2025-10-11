@@ -328,7 +328,7 @@ class VoiceRecognitionWidgets {
               ),
               SizedBox(height: 4),
               Text(
-                _formatDateTime(proposal.startTime),
+                _formatDateTime(proposal.start),
                 style: TextStyle(fontSize: 16),
               ),
               SizedBox(height: 24),

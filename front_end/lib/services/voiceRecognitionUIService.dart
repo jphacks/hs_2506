@@ -163,7 +163,7 @@ class VoiceRecognitionUIService extends ChangeNotifier {
   void proposeCalendarEvent(CalendarEventProposal proposal) {
     _pendingEventProposal = proposal;
     notifyListeners(); // UIに変更を通知
-    print('📅 カレンダーイベント提案: ${proposal.summary} at ${proposal.startTime}');
+    print('📅 カレンダーイベント提案: ${proposal.summary} at ${proposal.start}');
   }
 
   /// カレンダーイベント提案をクリアする
