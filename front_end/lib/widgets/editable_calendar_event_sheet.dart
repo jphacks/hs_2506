@@ -218,6 +218,7 @@ class _EditableCalendarEventSheetState
               style: TextStyle(color: Colors.black, fontSize: 16),
               decoration: InputDecoration(
                 labelText: '予定名',
+                labelStyle: TextStyle(color: Colors.black),
                 hintText: '予定のタイトルを入力',
                 filled: true,
                 fillColor: Colors.grey[100],
@@ -250,7 +251,7 @@ class _EditableCalendarEventSheetState
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
-                        color: Colors.black87,
+                        color: Colors.black,
                       ),
                     ),
                     value: _isAllDay,
@@ -284,7 +285,9 @@ class _EditableCalendarEventSheetState
                       Expanded(
                         child: _buildDateTimeButton(
                           icon: Icons.calendar_today,
-                          label: _isAllDay ? _formatDate(_startDateTime) : _formatDateShort(_startDateTime),
+                          label: _isAllDay
+                              ? _formatDate(_startDateTime)
+                              : _formatDateShort(_startDateTime),
                           onTap: () => _selectDate(true),
                         ),
                       ),
@@ -300,7 +303,8 @@ class _EditableCalendarEventSheetState
                         ),
                         SizedBox(width: 8),
                         Text('-',
-                            style: TextStyle(fontSize: 18, color: Colors.grey)),
+                            style:
+                                TextStyle(fontSize: 18, color: Colors.black)),
                         SizedBox(width: 8),
                         // 終了時刻
                         Expanded(
@@ -319,7 +323,7 @@ class _EditableCalendarEventSheetState
                     SizedBox(height: 8),
                     Row(
                       children: [
-                        Text('〜', style: TextStyle(color: Colors.grey)),
+                        Text('〜', style: TextStyle(color: Colors.black)),
                         SizedBox(width: 8),
                         Expanded(
                           child: _buildDateTimeButton(
@@ -343,6 +347,7 @@ class _EditableCalendarEventSheetState
               style: TextStyle(color: Colors.black, fontSize: 16),
               decoration: InputDecoration(
                 labelText: '説明',
+                labelStyle: TextStyle(color: Colors.black),
                 hintText: '予定の説明を入力（任意）',
                 alignLabelWithHint: true,
                 filled: true,
@@ -375,10 +380,12 @@ class _EditableCalendarEventSheetState
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
+                        color: Colors.black,
                       ),
                     ),
                     subtitle: _enableReminder
-                        ? Text(_reminderPreset, style: TextStyle(fontSize: 13))
+                        ? Text(_reminderPreset,
+                            style: TextStyle(fontSize: 13, color: Colors.black))
                         : null,
                     value: _enableReminder,
                     onChanged: (value) {
@@ -404,7 +411,8 @@ class _EditableCalendarEventSheetState
                       items: ['10分前', '1時間前', '1日前', 'カスタム']
                           .map((preset) => DropdownMenuItem(
                                 value: preset,
-                                child: Text(preset),
+                                child: Text(preset,
+                                    style: TextStyle(color: Colors.black)),
                               ))
                           .toList(),
                       onChanged: (value) {
@@ -430,6 +438,7 @@ class _EditableCalendarEventSheetState
                         style: TextStyle(color: Colors.black),
                         decoration: InputDecoration(
                           labelText: '通知時間（分）',
+                          labelStyle: TextStyle(color: Colors.black),
                           filled: true,
                           fillColor: Colors.white,
                           border: OutlineInputBorder(
@@ -438,6 +447,7 @@ class _EditableCalendarEventSheetState
                           contentPadding: EdgeInsets.symmetric(
                               horizontal: 12, vertical: 12),
                           suffixText: '分前',
+                          suffixStyle: TextStyle(color: Colors.black),
                         ),
                         onChanged: (value) {
                           final minutes = int.tryParse(value);
@@ -491,7 +501,7 @@ class _EditableCalendarEventSheetState
                   'キャンセル',
                   style: TextStyle(
                     fontSize: 15,
-                    color: Colors.grey[600],
+                    color: Colors.black,
                   ),
                 ),
               ),
@@ -529,7 +539,7 @@ class _EditableCalendarEventSheetState
                 label,
                 style: TextStyle(
                   fontSize: 13,
-                  color: Colors.black87,
+                  color: Colors.black,
                   fontWeight: FontWeight.w500,
                 ),
                 overflow: TextOverflow.ellipsis,
