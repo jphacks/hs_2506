@@ -22,6 +22,8 @@ class VoiceRecognitionUIService extends ChangeNotifier {
 
   // イベントキュー（複数イベントの管理用）
   List<CalendarEventProposal> _eventQueue = [];
+  // スキップされたイベントを一時保存するスタック（Undo用）
+  List<CalendarEventProposal> _skippedEvents = [];
 
   /// 現在保留中のカレンダーイベント提案を取得
   CalendarEventProposal? get pendingEventProposal => _pendingEventProposal;
@@ -226,6 +228,9 @@ class VoiceRecognitionUIService extends ChangeNotifier {
   /// ユーザーが「スキップ」ボタンを押した時に呼ばれる
   void skipCurrentEvent() {
     print('⏭️ イベントをスキップ: ${_pendingEventProposal?.summary}');
+    if (_pendingEventProposal != null) {
+      _skippedEvents.add(_pendingEventProposal!);
+    }
     _showNextEvent();
   }
 
@@ -242,6 +247,7 @@ class VoiceRecognitionUIService extends ChangeNotifier {
     _eventQueue.clear();
     _pendingEventProposal = null;
     _totalEventsCount = 0;
+    _skippedEvents.clear();
     notifyListeners();
     print('🗑️ イベントキューをクリアしました');
   }

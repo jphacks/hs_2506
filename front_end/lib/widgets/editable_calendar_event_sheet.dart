@@ -467,7 +467,8 @@ class _EditableCalendarEventSheetState
 
   // ヘッダーウィジェット
   Widget _buildHeader() {
-    final totalEvents = widget.uiService.currentEventNumber + widget.uiService.eventQueueLength;
+    final totalEvents =
+        widget.uiService.currentEventNumber + widget.uiService.eventQueueLength;
     final hasMultipleEvents = totalEvents > 1;
 
     return Column(
@@ -478,12 +479,14 @@ class _EditableCalendarEventSheetState
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // 左側：閉じるボタン
+              // 左側：スキップボタン（以前は閉じるボタン）
               IconButton(
-                icon: Icon(Icons.close, color: Colors.black),
+                icon: Icon(Icons.skip_next, color: Colors.black),
+                tooltip: 'スキップして次へ',
                 onPressed: () {
+                  // ボトムシートを閉じてスキップ処理を行い、Undoを表示する
                   Navigator.pop(context);
-                  widget.uiService.clearEventQueue();
+                  widget.uiService.skipCurrentEvent();
                 },
               ),
 
@@ -530,28 +533,7 @@ class _EditableCalendarEventSheetState
           ),
         ),
 
-        // スキップボタン（複数イベントがある場合のみ表示）
-        if (widget.uiService.hasMoreEvents)
-          Padding(
-            padding: EdgeInsets.only(left: 16, right: 16, bottom: 8),
-            child: TextButton.icon(
-              onPressed: () {
-                Navigator.pop(context);
-                widget.uiService.skipCurrentEvent();
-              },
-              icon: Icon(Icons.skip_next, size: 18, color: Colors.grey[600]),
-              label: Text(
-                'スキップして次へ',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey[600],
-                ),
-              ),
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              ),
-            ),
-          ),
+        // （スキップボタンはヘッダーの左側に統合したため、下のボタンは削除）
       ],
     );
   }
