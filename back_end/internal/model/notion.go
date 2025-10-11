@@ -74,3 +74,46 @@ type NotionErrorResponse struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
 }
+
+// 最新ページ取得用のクエリ構造体
+type NotionQueryRequest struct {
+	Sorts    []NotionSort `json:"sorts"`
+	PageSize int          `json:"page_size"`
+}
+
+type NotionSort struct {
+	Property  string `json:"property,omitempty"`
+	Timestamp string `json:"timestamp,omitempty"`
+	Direction string `json:"direction"`
+}
+
+// ページクエリのレスポンス構造体
+type NotionQueryResponse struct {
+	Object     string                     `json:"object"`
+	Results    []NotionPage               `json:"results"`
+	NextCursor string                     `json:"next_cursor"`
+	HasMore    bool                       `json:"has_more"`
+}
+
+type NotionPage struct {
+	Object         string                 `json:"object"`
+	ID             string                 `json:"id"`
+	CreatedTime    time.Time              `json:"created_time"`
+	LastEditedTime time.Time              `json:"last_edited_time"`
+	CreatedBy      NotionUser             `json:"created_by"`
+	LastEditedBy   NotionUser             `json:"last_edited_by"`
+	Cover          interface{}            `json:"cover"`
+	Icon           interface{}            `json:"icon"`
+	Parent         NotionParent           `json:"parent"`
+	Archived       bool                   `json:"archived"`
+	Properties     map[string]interface{} `json:"properties"`
+	URL            string                 `json:"url"`
+}
+
+// ページコンテンツ取得用のレスポンス構造体
+type NotionPageContentResponse struct {
+	Object     string        `json:"object"`
+	Results    []NotionBlock `json:"results"`
+	NextCursor string        `json:"next_cursor"`
+	HasMore    bool          `json:"has_more"`
+}
