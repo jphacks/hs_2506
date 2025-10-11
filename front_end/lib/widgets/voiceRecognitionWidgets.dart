@@ -4,6 +4,7 @@ import '../providers/keywordProvider.dart';
 import '../models/calendar_event_proposal.dart';
 import '../models/event_time.dart';
 import '../services/voiceRecognitionUIService.dart';
+import 'editable_calendar_event_sheet.dart';
 
 class VoiceRecognitionWidgets {
   // 認識結果を表示するカード
@@ -270,7 +271,7 @@ class VoiceRecognitionWidgets {
     );
   }
 
-  // カレンダーイベント確認用のボトムシート
+  // カレンダーイベント確認用のボトムシート（編集可能）
   static void showCalendarEventBottomSheet({
     required BuildContext context,
     required CalendarEventProposal proposal,
@@ -283,6 +284,29 @@ class VoiceRecognitionWidgets {
       enableDrag: true, // ドラッグで閉じることは可能
       isScrollControlled: true, // 高さを自由に設定可能に
       backgroundColor: Colors.transparent, // 背景を透明にして角丸を表示
+      builder: (BuildContext bottomSheetContext) {
+        return EditableCalendarEventSheet(
+          proposal: proposal,
+          uiService: uiService,
+          onConfirm: onConfirm,
+        );
+      },
+    );
+  }
+
+  // 旧バージョン：読み取り専用のボトムシート（参考用に残す）
+  static void _showReadOnlyCalendarEventBottomSheet({
+    required BuildContext context,
+    required CalendarEventProposal proposal,
+    required VoiceRecognitionUIService uiService,
+    required VoidCallback onConfirm,
+  }) {
+    showModalBottomSheet(
+      context: context,
+      isDismissible: false,
+      enableDrag: true,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (BuildContext bottomSheetContext) {
         return Container(
           decoration: BoxDecoration(
