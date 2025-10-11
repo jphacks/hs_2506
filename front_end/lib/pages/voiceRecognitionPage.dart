@@ -9,6 +9,7 @@ import '../dialogs/settingDialog.dart';
 import '../dialogs/keywordSettingDialog.dart';
 import '../services/voiceRecognitionUIService.dart';
 import '../widgets/voiceRecognitionWidgets.dart';
+import '../models/calendar_event_proposal.dart';
 import '/auth/googleSignIn.dart';
 import 'signIn.dart';
 
@@ -18,6 +19,9 @@ class VoiceRecognitionPage extends StatefulWidget {
 }
 
 class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
+  // 前回のpendingEventProposalを追跡（重複表示を防ぐため）
+  CalendarEventProposal? _lastProposal;
+
   // キーワード設定ダイアログを表示する関数
   void _showKeywordDialog(
       BuildContext context, KeywordProvider keywordProvider) {
@@ -34,6 +38,27 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
           final recognitionProvider = Provider.of<RecognitionProvider>(context);
           final keywordProvider = Provider.of<KeywordProvider>(context);
           final classProvider = Provider.of<ClassProvider>(context);
+
+          // カレンダーイベント提案が新しく来たらボトムシートを表示
+          final currentProposal = uiService.pendingEventProposal;
+          if (currentProposal != null && currentProposal != _lastProposal) {
+            _lastProposal = currentProposal;
+            // ビルド完了後にボトムシートを表示
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              VoiceRecognitionWidgets.showCalendarEventBottomSheet(
+                context: context,
+                proposal: currentProposal,
+                uiService: uiService,
+                onConfirm: () {
+                  // TODO: 実際にカレンダーに登録する処理（あとで実装）
+                  print('カレンダーに登録: ${currentProposal.summary}');
+                },
+              );
+            });
+          } else if (currentProposal == null) {
+            // 提案がクリアされたら追跡もリセット
+            _lastProposal = null;
+          }
 
           return Scaffold(
             appBar: AppBar(
