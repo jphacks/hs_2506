@@ -330,26 +330,6 @@ class _EditableCalendarEventSheetState
             ),
             SizedBox(height: 20),
 
-            // 3. 参加者（今回は場所のまま）
-            TextField(
-              controller: _locationController,
-              style: TextStyle(color: Colors.black, fontSize: 16),
-              decoration: InputDecoration(
-                labelText: '場所',
-                hintText: '場所を入力（任意）',
-                prefixIcon: Icon(Icons.place, color: Colors.grey),
-                filled: true,
-                fillColor: Colors.grey[100],
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide.none,
-                ),
-                contentPadding:
-                    EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              ),
-            ),
-            SizedBox(height: 16),
-
             // 4. 説明（ラベルを内部に）
             TextField(
               controller: _descriptionController,
