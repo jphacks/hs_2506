@@ -34,7 +34,8 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
   void _showTestBottomSheet(VoiceRecognitionUIService uiService) {
     // 開始・終了日時の計算
     final startDateTime = DateTime.now().add(Duration(days: 1, hours: 10));
-    final endDateTime = DateTime.now().add(Duration(days: 1, hours: 11, minutes: 30));
+    final endDateTime =
+        DateTime.now().add(Duration(days: 1, hours: 11, minutes: 30));
 
     // 充実したモックデータを作成（新しい構造に対応）
     final testProposal = CalendarEventProposal(
@@ -58,7 +59,7 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
         useDefault: false,
         overrides: [
           ReminderMethod(method: 'email', minutes: 1440), // 1日前にメール
-          ReminderMethod(method: 'popup', minutes: 30),   // 30分前にポップアップ
+          ReminderMethod(method: 'popup', minutes: 30), // 30分前にポップアップ
         ],
       ),
     );
@@ -88,9 +89,10 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
                 context: context,
                 proposal: currentProposal,
                 uiService: uiService,
-                onConfirm: () {
+                onConfirm: (CalendarEventProposal updatedProposal) {
                   // TODO: 実際にカレンダーに登録する処理（あとで実装）
-                  print('カレンダーに登録: ${currentProposal.summary}');
+                  print('カレンダーに登録: ${updatedProposal.summary}');
+                  // ここで updatedProposal をバックエンドやカレンダーAPIに渡す
                 },
               );
             });
@@ -176,14 +178,16 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
                                 onPressed: () {
                                   _showTestBottomSheet(uiService);
                                 },
-                                icon: Icon(Icons.calendar_today, color: Colors.white),
+                                icon: Icon(Icons.calendar_today,
+                                    color: Colors.white),
                                 label: Text(
                                   '【テスト】詳細データでボトムシート表示',
                                   style: TextStyle(color: Colors.white),
                                 ),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.deepOrange,
-                                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 20, vertical: 14),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
                                   ),

@@ -276,7 +276,7 @@ class VoiceRecognitionWidgets {
     required BuildContext context,
     required CalendarEventProposal proposal,
     required VoiceRecognitionUIService uiService,
-    required VoidCallback onConfirm,
+    required ValueChanged<CalendarEventProposal> onConfirm,
   }) {
     showModalBottomSheet(
       context: context,

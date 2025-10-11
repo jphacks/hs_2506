@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import '../models/calendar_event_proposal.dart';
-// imports removed: event_time and reminder were unused
+import '../models/event_time.dart';
+import '../models/reminder.dart';
 import '../services/voiceRecognitionUIService.dart';
 
 /// 編集可能なカレンダーイベント確認用ボトムシート
 class EditableCalendarEventSheet extends StatefulWidget {
   final CalendarEventProposal proposal;
   final VoiceRecognitionUIService uiService;
-  final VoidCallback onConfirm;
+  final ValueChanged<CalendarEventProposal> onConfirm;
 
   const EditableCalendarEventSheet({
     Key? key,
@@ -26,8 +27,14 @@ class _EditableCalendarEventSheetState
   late TextEditingController _summaryController;
   late TextEditingController _descriptionController;
   late TextEditingController _locationController;
+  late TextEditingController _newAttendeeController;
   late DateTime _startDateTime;
   late DateTime? _endDateTime;
+
+  // 参加者とリマインダーをローカルで管理
+  final List<String> _attendees = [];
+  late bool _useDefaultReminders;
+  final List<_ReminderEntry> _customReminders = [];
 
   @override
   void initState() {
@@ -41,10 +48,29 @@ class _EditableCalendarEventSheetState
     _locationController = TextEditingController(
       text: widget.proposal.location ?? '',
     );
+    _newAttendeeController = TextEditingController();
+
+    // 参加者をコピー
+    if (widget.proposal.attendees != null) {
+      _attendees.addAll(widget.proposal.attendees!);
+    }
 
     // 日時の初期化
     _startDateTime = widget.proposal.start.toDateTime ?? DateTime.now();
     _endDateTime = widget.proposal.end?.toDateTime;
+
+    // リマインダーの初期化
+    _useDefaultReminders = widget.proposal.reminders?.useDefault ?? true;
+    if (widget.proposal.reminders?.overrides != null) {
+      for (final reminder in widget.proposal.reminders!.overrides!) {
+        _customReminders.add(
+          _ReminderEntry(
+            method: reminder.method,
+            minutes: reminder.minutes,
+          ),
+        );
+      }
+    }
   }
 
   @override
@@ -52,6 +78,7 @@ class _EditableCalendarEventSheetState
     _summaryController.dispose();
     _descriptionController.dispose();
     _locationController.dispose();
+    _newAttendeeController.dispose();
     super.dispose();
   }
 
@@ -100,21 +127,6 @@ class _EditableCalendarEventSheetState
   // 日時を読みやすい形式にフォーマット
   String _formatDateTime(DateTime dateTime) {
     return '${dateTime.year}年${dateTime.month}月${dateTime.day}日 ${dateTime.hour}:${dateTime.minute.toString().padLeft(2, '0')}';
-  }
-
-  // リマインダーの時間を読みやすい形式にフォーマット
-  String _formatReminderTime(int minutes) {
-    if (minutes == 0) {
-      return 'イベント開始時';
-    } else if (minutes < 60) {
-      return '$minutes分前';
-    } else if (minutes < 1440) {
-      final hours = minutes ~/ 60;
-      return '$hours時間前';
-    } else {
-      final days = minutes ~/ 1440;
-      return '$days日前';
-    }
   }
 
   @override
@@ -306,118 +318,179 @@ class _EditableCalendarEventSheetState
             ),
             SizedBox(height: 16),
 
-            // 参加者（存在する場合のみ表示）
-            if (widget.proposal.attendees != null &&
-                widget.proposal.attendees!.isNotEmpty) ...[
-              Text(
-                '参加者 (${widget.proposal.attendees!.length}名)',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.black,
-                  fontWeight: FontWeight.w600,
-                ),
+            // 参加者編集セクション
+            Text(
+              '参加者 (${_attendees.length}名)',
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.black,
+                fontWeight: FontWeight.w600,
               ),
-              SizedBox(height: 8),
-              Container(
-                padding: EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.blue[50],
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.blue[200]!),
+            ),
+            SizedBox(height: 8),
+            // 参加者リスト
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: _attendees.asMap().entries.map((entry) {
+                final index = entry.key;
+                final email = entry.value;
+                return Chip(
+                  label: Text(email, style: TextStyle(fontSize: 12)),
+                  deleteIcon: Icon(Icons.close, size: 16),
+                  onDeleted: () {
+                    setState(() {
+                      _attendees.removeAt(index);
+                    });
+                  },
+                  backgroundColor: Colors.blue[50],
+                );
+              }).toList(),
+            ),
+            SizedBox(height: 8),
+            // 参加者追加フォーム
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _newAttendeeController,
+                    keyboardType: TextInputType.emailAddress,
+                    style: TextStyle(color: Colors.black, fontSize: 14),
+                    decoration: InputDecoration(
+                      hintText: '参加者のメールアドレス',
+                      hintStyle: TextStyle(color: Colors.grey, fontSize: 14),
+                      border: OutlineInputBorder(),
+                      contentPadding:
+                          EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      prefixIcon: Icon(Icons.person_add, size: 20),
+                    ),
+                  ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: widget.proposal.attendees!.map((email) {
-                    return Padding(
-                      padding: EdgeInsets.symmetric(vertical: 2),
-                      child: Row(
-                        children: [
-                          Icon(Icons.person, size: 16, color: Colors.blue),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              email,
-                              style: TextStyle(fontSize: 14, color: Colors.black),
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }).toList(),
+                SizedBox(width: 8),
+                ElevatedButton(
+                  onPressed: _addAttendee,
+                  child: Text('追加'),
+                  style: ElevatedButton.styleFrom(
+                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  ),
                 ),
-              ),
-              SizedBox(height: 16),
-            ],
+              ],
+            ),
+            SizedBox(height: 16),
 
-            // リマインダー（存在する場合のみ表示）
-            if (widget.proposal.reminders != null) ...[
-              Text(
-                'リマインダー',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.black,
-                  fontWeight: FontWeight.w600,
-                ),
+            SizedBox(height: 16),
+
+            // リマインダー編集セクション
+            Text(
+              'リマインダー',
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.black,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text('デフォルト設定を使用'),
+              value: _useDefaultReminders,
+              onChanged: (value) {
+                setState(() {
+                  _useDefaultReminders = value;
+                });
+              },
+            ),
+            if (!_useDefaultReminders) ...[
+              // カスタムリマインダーリスト
+              Column(
+                children: _customReminders.asMap().entries.map((entry) {
+                  final index = entry.key;
+                  final reminder = entry.value;
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          flex: 2,
+                          child: DropdownButtonFormField<String>(
+                            value: reminder.method,
+                            decoration: InputDecoration(
+                              labelText: '通知方法',
+                              border: OutlineInputBorder(),
+                              contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 8),
+                            ),
+                            items: [
+                              DropdownMenuItem(
+                                  value: 'popup', child: Text('ポップアップ')),
+                              DropdownMenuItem(
+                                  value: 'email', child: Text('メール')),
+                            ],
+                            onChanged: (value) {
+                              if (value != null) {
+                                setState(() {
+                                  _customReminders[index] = _ReminderEntry(
+                                    method: value,
+                                    minutes: reminder.minutes,
+                                  );
+                                });
+                              }
+                            },
+                          ),
+                        ),
+                        SizedBox(width: 8),
+                        Expanded(
+                          flex: 2,
+                          child: TextField(
+                            controller: TextEditingController(
+                                text: reminder.minutes.toString())
+                              ..selection = TextSelection.fromPosition(
+                                TextPosition(
+                                    offset: reminder.minutes.toString().length),
+                              ),
+                            keyboardType: TextInputType.number,
+                            style: TextStyle(color: Colors.black),
+                            decoration: InputDecoration(
+                              labelText: '何分前',
+                              border: OutlineInputBorder(),
+                              contentPadding: EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 8),
+                            ),
+                            onChanged: (value) {
+                              final minutes = int.tryParse(value);
+                              if (minutes != null && minutes >= 0) {
+                                _customReminders[index] = _ReminderEntry(
+                                  method: reminder.method,
+                                  minutes: minutes,
+                                );
+                              }
+                            },
+                          ),
+                        ),
+                        SizedBox(width: 8),
+                        IconButton(
+                          icon: Icon(Icons.delete, color: Colors.redAccent),
+                          onPressed: () {
+                            setState(() {
+                              _customReminders.removeAt(index);
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
               ),
               SizedBox(height: 8),
-              if (widget.proposal.reminders!.useDefault)
-                Container(
-                  padding: EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.orange[50],
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.orange[200]!),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.notifications, size: 16, color: Colors.orange),
-                      SizedBox(width: 8),
-                      Text(
-                        'デフォルト設定を使用',
-                        style: TextStyle(fontSize: 14, color: Colors.black),
-                      ),
-                    ],
-                  ),
-                )
-              else if (widget.proposal.reminders!.overrides != null &&
-                  widget.proposal.reminders!.overrides!.isNotEmpty)
-                Container(
-                  padding: EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.orange[50],
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.orange[200]!),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children:
-                        widget.proposal.reminders!.overrides!.map((reminder) {
-                      return Padding(
-                        padding: EdgeInsets.symmetric(vertical: 2),
-                        child: Row(
-                          children: [
-                            Icon(
-                              reminder.method == 'email'
-                                  ? Icons.email
-                                  : Icons.notifications_active,
-                              size: 16,
-                              color: Colors.orange,
-                            ),
-                            SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                _formatReminderTime(reminder.minutes),
-                                style: TextStyle(fontSize: 14, color: Colors.black),
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }).toList(),
-                  ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: _addReminder,
+                  icon: Icon(Icons.add_alert),
+                  label: Text('リマインダーを追加'),
                 ),
-              SizedBox(height: 16),
+              ),
             ],
+            SizedBox(height: 16),
 
             SizedBox(height: 8),
             // ボタン
@@ -438,9 +511,7 @@ class _EditableCalendarEventSheetState
                 ElevatedButton.icon(
                   onPressed: () {
                     // 編集された内容で保存
-                    Navigator.pop(context);
-                    widget.uiService.clearEventProposal();
-                    widget.onConfirm();
+                    _handleConfirm();
                   },
                   icon: Icon(Icons.add),
                   label: Text('追加する', style: TextStyle(color: Colors.white)),
@@ -455,4 +526,100 @@ class _EditableCalendarEventSheetState
       ),
     );
   }
+
+  // 参加者を追加
+  void _addAttendee() {
+    final email = _newAttendeeController.text.trim();
+    if (email.isEmpty) {
+      return;
+    }
+    // 簡易メールバリデーション
+    if (!_isValidEmail(email)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('正しいメールアドレスを入力してね！')),
+      );
+      return;
+    }
+    setState(() {
+      _attendees.add(email);
+      _newAttendeeController.clear();
+    });
+  }
+
+  // リマインダーを追加
+  void _addReminder() {
+    setState(() {
+      _customReminders.add(_ReminderEntry(method: 'popup', minutes: 30));
+    });
+  }
+
+  // 確認処理
+  void _handleConfirm() {
+    // 予定名チェック
+    if (_summaryController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('予定名を入力してね！')),
+      );
+      return;
+    }
+
+    // リマインダーチェック（デフォルト使用しない場合）
+    if (!_useDefaultReminders && _customReminders.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('リマインダーを少なくとも1つ追加してね！')),
+      );
+      return;
+    }
+
+    // 更新されたproposalを作成
+    final updatedProposal = CalendarEventProposal(
+      summary: _summaryController.text.trim(),
+      description: _descriptionController.text.trim().isEmpty
+          ? null
+          : _descriptionController.text.trim(),
+      start: EventTime(
+        dateTime: _startDateTime.toIso8601String(),
+        timeZone: widget.proposal.start.timeZone,
+      ),
+      end: _endDateTime != null
+          ? EventTime(
+              dateTime: _endDateTime!.toIso8601String(),
+              timeZone: widget.proposal.end?.timeZone,
+            )
+          : null,
+      location: _locationController.text.trim().isEmpty
+          ? null
+          : _locationController.text.trim(),
+      attendees: _attendees.isEmpty ? null : _attendees,
+      reminders: _useDefaultReminders
+          ? Reminders(useDefault: true)
+          : Reminders(
+              useDefault: false,
+              overrides: _customReminders
+                  .map((e) =>
+                      ReminderMethod(method: e.method, minutes: e.minutes))
+                  .toList(),
+            ),
+    );
+
+    Navigator.pop(context);
+    widget.onConfirm(updatedProposal);
+    widget.uiService.clearEventProposal();
+  }
+
+  // メールアドレス検証
+  bool _isValidEmail(String email) {
+    return RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
+  }
+}
+
+// リマインダーエントリー用のヘルパークラス
+class _ReminderEntry {
+  final String method;
+  final int minutes;
+
+  _ReminderEntry({
+    required this.method,
+    required this.minutes,
+  });
 }
