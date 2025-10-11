@@ -9,6 +9,9 @@ import '../dialogs/settingDialog.dart';
 import '../dialogs/keywordSettingDialog.dart';
 import '../services/voiceRecognitionUIService.dart';
 import '../widgets/voiceRecognitionWidgets.dart';
+import '../models/calendar_event_proposal.dart';
+import '../models/event_time.dart';
+import '../models/reminder.dart';
 import '/auth/googleSignIn.dart';
 import 'signIn.dart';
 
@@ -18,10 +21,51 @@ class VoiceRecognitionPage extends StatefulWidget {
 }
 
 class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
+  // 前回のpendingEventProposalを追跡（重複表示を防ぐため）
+  CalendarEventProposal? _lastProposal;
+
   // キーワード設定ダイアログを表示する関数
   void _showKeywordDialog(
       BuildContext context, KeywordProvider keywordProvider) {
     showKeywordSettingDialog(context);
+  }
+
+  // 【テスト用】詳細なモックデータでボトムシートを表示する関数
+  void _showTestBottomSheet(VoiceRecognitionUIService uiService) {
+    // 開始・終了日時の計算
+    final startDateTime = DateTime.now().add(Duration(days: 1, hours: 10));
+    final endDateTime =
+        DateTime.now().add(Duration(days: 1, hours: 11, minutes: 30));
+
+    // 充実したモックデータを作成（新しい構造に対応）
+    final testProposal = CalendarEventProposal(
+      summary: 'プロジェクトキックオフミーティング',
+      description: 'Q1の新プロジェクトについての初回ミーティングです。\n全メンバー参加必須。',
+      start: EventTime(
+        dateTime: startDateTime.toIso8601String(),
+        timeZone: 'Asia/Tokyo',
+      ),
+      end: EventTime(
+        dateTime: endDateTime.toIso8601String(),
+        timeZone: 'Asia/Tokyo',
+      ),
+      location: '本社3F 会議室A',
+      attendees: [
+        'tanaka@example.com',
+        'suzuki@example.com',
+        'sato@example.com',
+      ],
+      reminders: Reminders(
+        useDefault: false,
+        overrides: [
+          ReminderMethod(method: 'email', minutes: 1440), // 1日前にメール
+          ReminderMethod(method: 'popup', minutes: 30), // 30分前にポップアップ
+        ],
+      ),
+    );
+
+    // UIサービス経由でイベント提案を設定
+    uiService.proposeCalendarEvent(testProposal);
   }
 
   @override
@@ -34,6 +78,28 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
           final recognitionProvider = Provider.of<RecognitionProvider>(context);
           final keywordProvider = Provider.of<KeywordProvider>(context);
           final classProvider = Provider.of<ClassProvider>(context);
+
+          // カレンダーイベント提案が新しく来たらボトムシートを表示
+          final currentProposal = uiService.pendingEventProposal;
+          if (currentProposal != null && currentProposal != _lastProposal) {
+            _lastProposal = currentProposal;
+            // ビルド完了後にボトムシートを表示
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              VoiceRecognitionWidgets.showCalendarEventBottomSheet(
+                context: context,
+                proposal: currentProposal,
+                uiService: uiService,
+                onConfirm: (CalendarEventProposal updatedProposal) {
+                  // TODO: 実際にカレンダーに登録する処理（あとで実装）
+                  print('カレンダーに登録: ${updatedProposal.summary}');
+                  // ここで updatedProposal をバックエンドやカレンダーAPIに渡す
+                },
+              );
+            });
+          } else if (currentProposal == null) {
+            // 提案がクリアされたら追跡もリセット
+            _lastProposal = null;
+          }
 
           return Scaffold(
             appBar: AppBar(
@@ -105,6 +171,27 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
                               VoiceRecognitionWidgets.buildClassDropdown(
                                 context: context,
                                 classProvider: classProvider,
+                              ),
+                              SizedBox(height: 30),
+                              // 【テスト用】ボトムシート表示ボタン
+                              ElevatedButton.icon(
+                                onPressed: () {
+                                  _showTestBottomSheet(uiService);
+                                },
+                                icon: Icon(Icons.calendar_today,
+                                    color: Colors.white),
+                                label: Text(
+                                  '【テスト】詳細データでボトムシート表示',
+                                  style: TextStyle(color: Colors.white),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.deepOrange,
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 20, vertical: 14),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
                               ),
                             ],
                           ),

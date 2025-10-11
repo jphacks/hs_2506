@@ -5,6 +5,7 @@ import '../providers/classProvider.dart';
 import '../providers/textsDataProvider.dart';
 import '../providers/recognitionProvider.dart';
 import '../providers/keywordProvider.dart';
+import '../models/calendar_event_proposal.dart';
 import 'voiceRecognitionService.dart';
 
 class VoiceRecognitionUIService extends ChangeNotifier {
@@ -15,6 +16,12 @@ class VoiceRecognitionUIService extends ChangeNotifier {
   List<String> summarizedTexts = ["要約1", "要約2", "要約3"];
   String keyword = "キーワード検出待機中";
   List<String> detectedKeywords = [];
+
+  // カレンダーイベント提案の状態
+  CalendarEventProposal? _pendingEventProposal;
+
+  /// 現在保留中のカレンダーイベント提案を取得
+  CalendarEventProposal? get pendingEventProposal => _pendingEventProposal;
 
   // タイマー関連
   Timer? timer;
@@ -148,6 +155,23 @@ class VoiceRecognitionUIService extends ChangeNotifier {
   void resetKeywordDisplay() {
     keyword = "キーワード検出待機中";
     existKeyword = false;
+  }
+
+  /// カレンダーイベント提案を設定する
+  ///
+  /// この関数が呼ばれると、UIはボトムシートを表示すべきと判断できます
+  void proposeCalendarEvent(CalendarEventProposal proposal) {
+    _pendingEventProposal = proposal;
+    notifyListeners(); // UIに変更を通知
+    print('📅 カレンダーイベント提案: ${proposal.summary} at ${proposal.start}');
+  }
+
+  /// カレンダーイベント提案をクリアする
+  ///
+  /// ユーザーが承諾または却下した後に呼び出されます
+  void clearEventProposal() {
+    _pendingEventProposal = null;
+    notifyListeners(); // UIに変更を通知
   }
 
   // 音声認識の開始
