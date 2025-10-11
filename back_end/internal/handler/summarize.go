@@ -9,7 +9,7 @@ import (
 	"taskEcho/back_end/internal/model"
 )
 
-// SummarizeHandler は要約リクエストを処理するハンドラー
+// SummarizeHandler は要約リクエストを処理するハンドラー（2段階処理版）
 // PUT /summarize
 func SummarizeHandler(w http.ResponseWriter, r *http.Request) {
 	log.Printf("受信したリクエスト: %s %s", r.Method, r.URL.Path)
@@ -21,18 +21,42 @@ func SummarizeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	
-	log.Printf("要約リクエスト - テキスト長: %d, キーワード: %s", len(req.Text), req.Keyword)
+	log.Printf("2段階要約リクエスト - テキスト長: %d, キーワード: %s", len(req.Text), req.Keyword)
 
 	cfg := config.New()
-	summary, err := service.GetSummaryFromGeminiWithKey(req.Text, req.Keyword, cfg.APIKey.Gemini)
+	
+	// 2段階処理で要約とカレンダーイベント抽出
+	result, err := service.GetTwoStageSummaryWithEvents(req.Text, req.Keyword, cfg.APIKey.Gemini)
 	if err != nil {
-		log.Printf("要約エラー: %v", err)
-		http.Error(w, "Failed to summarize: "+err.Error(), http.StatusInternalServerError)
+		log.Printf("2段階要約エラー: %v", err)
+		http.Error(w, "Failed to process: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 
-	log.Printf("要約完了 - 結果の長さ: %d", len(summary))
-	resp := map[string]string{"summarized_text": summary}
+	log.Printf("2段階要約完了 - 要約の長さ: %d, イベント数: %d, カレンダー情報: %s", 
+		len(result.SummaryText), len(result.CalendarEvents), 
+		func() string {
+			if len(result.CalendarEvents) > 0 {
+				return "あり"
+			}
+			return "なし"
+		}())
+
+	// フロントエンドが期待する形式で結合したレスポンスを作成
+	response := createCombinedResponse(result)
+	
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(resp)
+	if err := json.NewEncoder(w).Encode(response); err != nil {
+		log.Printf("レスポンス作成エラー: %v", err)
+		http.Error(w, "Failed to create response", http.StatusInternalServerError)
+		return
+	}
+}
+
+// 2段階処理の結果を組み合わせてフロントエンド用のレスポンスを作成
+func createCombinedResponse(result *service.TwoStageResult) map[string]interface{} {
+	return map[string]interface{}{
+		"summarized_text": result.SummaryText,
+		"calendar_events": result.CalendarEvents,
+	}
 }
