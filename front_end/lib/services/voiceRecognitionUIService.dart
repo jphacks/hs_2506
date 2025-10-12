@@ -127,18 +127,9 @@ class VoiceRecognitionUIService extends ChangeNotifier {
 
   // テキストリストの更新
   void _updateTextLists(String recognizedText, String summarizedText) {
-    if (recognizedTexts.length > 3) {
-      recognizedTexts.removeAt(0);
-      // summarizedTexts.removeAt(0);
-    }
-    recognizedTexts.add(recognizedText);
-    // summarizedTexts.add(summarizedText);
-
-    if (recognizedText.length > 100) {
-      recognizedTexts = ["", "", ""];
-      // summarizedTexts = ["", "", ""];
-    }
-    currentIndex = recognizedTexts.length - 1;
+    // カードが1つだけなので、常に最新のテキストで上書き
+    recognizedTexts = [recognizedText];
+    currentIndex = 0;
   }
 
   // 点滅を開始する
