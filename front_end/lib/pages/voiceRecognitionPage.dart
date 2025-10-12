@@ -4,7 +4,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../providers/classProvider.dart';
 import '../providers/recognitionProvider.dart';
 import '../providers/keywordProvider.dart';
-import '../dialogs/keywordSettingDialog.dart';
 import '../services/voiceRecognitionUIService.dart';
 import '../widgets/voiceRecognitionWidgets.dart';
 import '../models/calendar_event_proposal.dart';
@@ -19,11 +18,6 @@ class VoiceRecognitionPage extends StatefulWidget {
 
 class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
   CalendarEventProposal? _lastProposal;
-
-  void _showKeywordDialog(
-      BuildContext context, KeywordProvider keywordProvider) {
-    showKeywordSettingDialog(context);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -109,9 +103,6 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
                       keyword: uiService.keyword,
                       keywordProvider: keywordProvider,
                       existKeyword: uiService.existKeyword,
-                      onKeywordSettingsPressed: () {
-                        _showKeywordDialog(context, keywordProvider);
-                      },
                     ),
                     const SizedBox(height: 40),
 

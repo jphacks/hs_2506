@@ -58,14 +58,15 @@ class VoiceRecognitionWidgets {
     );
   }
 
-  // キーワード表示（シンプルなチップス表示）
+  // キーワード表示（インライン編集対応）
   static Widget buildKeywordContainer({
     required BuildContext context,
     required String keyword,
     required KeywordProvider keywordProvider,
     bool existKeyword = false,
-    required VoidCallback onKeywordSettingsPressed,
   }) {
+    final TextEditingController _keywordController = TextEditingController();
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16.0),
@@ -80,62 +81,143 @@ class VoiceRecognitionWidgets {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // キーワード追加用のテキストフィールドとボタン
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'キーワード',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey[600],
-                  fontWeight: FontWeight.w500,
+              Expanded(
+                child: TextField(
+                  controller: _keywordController,
+                  decoration: InputDecoration(
+                    hintText: 'キーワードを入力',
+                    hintStyle: TextStyle(color: Colors.grey[400]),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(color: Colors.grey[300]!),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(color: Colors.grey[300]!),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide:
+                          BorderSide(color: Colors.blue[500]!, width: 2),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 12),
+                    isDense: true,
+                  ),
+                  style: TextStyle(color: Colors.black87, fontSize: 14),
                 ),
               ),
-              TextButton.icon(
-                onPressed: onKeywordSettingsPressed,
-                icon: Icon(Icons.edit_outlined, size: 16),
-                label: Text('編集'),
-                style: TextButton.styleFrom(
-                  foregroundColor: Colors.blue[600],
-                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              const SizedBox(width: 8),
+              ElevatedButton(
+                onPressed: () {
+                  final text = _keywordController.text.trim();
+                  if (text.isNotEmpty) {
+                    keywordProvider.addKeyword(text);
+                    _keywordController.clear();
+                  }
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue[500],
+                  foregroundColor: Colors.white,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  elevation: 0,
                 ),
+                child: const Text('追加',
+                    style:
+                        TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+
+          const SizedBox(height: 12),
+
+          // 登録済みキーワードの表示（×ボタン付き）
           if (keywordProvider.keywords.isEmpty)
-            Text(
-              'キーワードを設定してください',
-              style: TextStyle(color: Colors.grey[400]),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8.0),
+              child: Text(
+                'キーワードを追加してください',
+                style: TextStyle(color: Colors.grey[400], fontSize: 13),
+              ),
             )
           else
             Wrap(
               spacing: 8,
               runSpacing: 8,
-              children: keywordProvider.keywords
-                  .map((k) => Chip(
-                        label: Text(k),
-                        backgroundColor: Colors.blue[50],
-                        labelStyle: TextStyle(color: Colors.blue[700]),
-                        side: BorderSide.none,
-                      ))
-                  .toList(),
-            ),
-          if (existKeyword) ...[
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Icon(Icons.notifications_active,
-                    color: Colors.orange, size: 16),
-                const SizedBox(width: 4),
-                Text(
-                  '検出: $keyword',
-                  style: TextStyle(
-                    color: Colors.orange[700],
-                    fontWeight: FontWeight.w600,
+              children: keywordProvider.keywords.asMap().entries.map((entry) {
+                final index = entry.key;
+                final keyword = entry.value;
+                return Container(
+                  decoration: BoxDecoration(
+                    color: Colors.blue[50],
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                ),
-              ],
+                  padding: const EdgeInsets.only(
+                      left: 4, right: 8, top: 4, bottom: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      InkWell(
+                        onTap: () {
+                          keywordProvider.removeKeyword(index);
+                        },
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          child: Icon(
+                            Icons.close,
+                            size: 16,
+                            color: Colors.blue[700],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        keyword,
+                        style: TextStyle(
+                          color: Colors.blue[700],
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+            ),
+
+          // キーワード検出通知
+          if (existKeyword) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.orange[50],
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: Colors.orange[200]!, width: 1),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.notifications_active,
+                      color: Colors.orange[700], size: 18),
+                  const SizedBox(width: 8),
+                  Text(
+                    '検出: $keyword',
+                    style: TextStyle(
+                      color: Colors.orange[700],
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ],
