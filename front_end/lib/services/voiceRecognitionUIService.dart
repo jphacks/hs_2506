@@ -6,7 +6,10 @@ import '../providers/textsDataProvider.dart';
 import '../providers/recognitionProvider.dart';
 import '../providers/keywordProvider.dart';
 import '../models/calendar_event_proposal.dart';
+import '../models/event_time.dart';
+import '../models/reminder.dart';
 import 'voiceRecognitionService.dart';
+import 'backend_service.dart';
 
 class VoiceRecognitionUIService extends ChangeNotifier {
   final VoiceRecognitionService _voiceService = VoiceRecognitionService();
@@ -90,6 +93,14 @@ class VoiceRecognitionUIService extends ChangeNotifier {
         if (existKeyword) {
           keyword = "検出: ${detectedKeywords.join(', ')}";
           startFlashing();
+
+          // 【本番】バックエンドに音声テキストを送信して要約とカレンダー情報を取得
+          final firstKeyword = detectedKeywords.isNotEmpty ? detectedKeywords.first : null;
+          processVoiceTextWithBackend(
+            context,
+            text: newRecognizedText,
+            keyword: firstKeyword,
+          );
 
           // キーワードごとに1分後にDBに保存
           for (String detectedKeyword in detectedKeywords) {
@@ -250,6 +261,93 @@ class VoiceRecognitionUIService extends ChangeNotifier {
     _skippedEvents.clear();
     notifyListeners();
     print('🗑️ イベントキューをクリアしました');
+  }
+
+  /// 【本番用】音声認識テキストをバックエンドに送信し、要約とカレンダーイベントを取得する
+  ///
+  /// [context] BuildContext
+  /// [text] 音声認識で取得したテキスト
+  /// [keyword] キーワード（オプション）
+  ///
+  /// 戻り値: 処理が成功した場合はtrue、失敗した場合はfalse
+  Future<bool> processVoiceTextWithBackend(
+    BuildContext context, {
+    required String text,
+    String? keyword,
+  }) async {
+    try {
+      print('🎤 音声テキストをバックエンドで処理開始...');
+      print('  テキスト: $text');
+      print('  キーワード: ${keyword ?? "なし"}');
+
+      // バックエンドに送信
+      final result = await BackendService.processVoiceText(
+        text: text,
+        keyword: keyword,
+      );
+
+      if (result == null) {
+        print('❌ バックエンドからの応答がありませんでした');
+        return false;
+      }
+
+      // 要約テキストを表示用に保存
+      if (result.summarizedText.isNotEmpty) {
+        print('📝 要約: ${result.summarizedText}');
+        // 必要に応じて要約テキストをUIに表示
+        _updateTextLists(text, result.summarizedText);
+      }
+
+      // カレンダーイベントがある場合は表示
+      if (result.calendarEvents.isNotEmpty) {
+        print('📅 ${result.calendarEvents.length}個のカレンダーイベントを取得');
+
+        // CalendarEventからCalendarEventProposalに変換
+        final proposals = result.calendarEvents
+            .map((event) {
+              // event.startとevent.endをEventTimeに変換
+              EventTime? startTime;
+              if (event.start != null) {
+                final startJson = (event.start as dynamic).toJson();
+                startTime = EventTime.fromJson(startJson);
+              }
+
+              EventTime? endTime;
+              if (event.end != null) {
+                final endJson = (event.end as dynamic).toJson();
+                endTime = EventTime.fromJson(endJson);
+              }
+
+              Reminders? reminders;
+              if (event.reminders != null) {
+                final remindersJson = (event.reminders as dynamic).toJson();
+                reminders = Reminders.fromJson(remindersJson);
+              }
+
+              return CalendarEventProposal(
+                summary: event.summary ?? 'イベント',
+                description: event.description,
+                start: startTime ?? EventTime(dateTime: DateTime.now().toIso8601String()),
+                end: endTime,
+                location: event.location,
+                attendees: event.attendees,
+                reminders: reminders,
+              );
+            })
+            .toList();
+
+        // 複数イベントをキューに追加して順番に表示
+        proposeMultipleEvents(proposals);
+      } else {
+        print('ℹ️ カレンダーイベントはありませんでした');
+      }
+
+      notifyListeners();
+      return true;
+    } catch (e) {
+      print('❌ バックエンド処理エラー: $e');
+      return false;
+    }
   }
 
   // 音声認識の開始
