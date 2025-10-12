@@ -10,7 +10,7 @@ class VoiceRecognitionWidgets {
   static Widget buildRecognitionCard({
     required BuildContext context,
     required List<String> recognizedTexts,
-    required List<String> summarizedTexts,
+    // required List<String> summarizedTexts,
     required double cardHeight,
   }) {
     return Container(
@@ -284,7 +284,8 @@ class VoiceRecognitionWidgets {
                     value: '+ 新しい授業を追加',
                     child: Row(
                       children: [
-                        Icon(Icons.add_circle_outline, size: 18, color: Colors.blue[300]),
+                        Icon(Icons.add_circle_outline,
+                            size: 18, color: Colors.blue[300]),
                         const SizedBox(width: 8),
                         Text(
                           '新しい授業を追加',

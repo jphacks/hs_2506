@@ -149,7 +149,7 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
                         VoiceRecognitionWidgets.buildRecognitionCard(
                           context: context,
                           recognizedTexts: uiService.recognizedTexts,
-                          summarizedTexts: uiService.summarizedTexts,
+                          // summarizedTexts: uiService.summarizedTexts,
                           cardHeight: 120,
                         ),
                       ],
