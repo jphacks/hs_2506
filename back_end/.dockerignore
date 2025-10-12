@@ -1,0 +1,41 @@
+# Git関連
+.git
+.gitignore
+
+# 環境変数ファイル（セキュリティのため）
+.env
+assets/.env
+*.env
+
+# ドキュメント
+README.md
+*.md
+
+# テストファイル
+*_test.go
+
+# ビルド成果物
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+main
+
+# IDE設定
+.vscode
+.idea
+*.swp
+*.swo
+*~
+
+# OS関連
+.DS_Store
+Thumbs.db
+
+# ログファイル
+*.log
+
+# 一時ファイル
+tmp/
+temp/
