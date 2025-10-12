@@ -4,9 +4,9 @@ import "time"
 
 // Notion API用のリクエスト構造体
 type NotionCreatePageRequest struct {
-	Parent     NotionParent          `json:"parent"`
+	Parent     NotionParent           `json:"parent"`
 	Properties map[string]interface{} `json:"properties"`
-	Children   []NotionBlock         `json:"children,omitempty"`
+	Children   []NotionBlock          `json:"children,omitempty"`
 }
 
 type NotionParent struct {
@@ -16,8 +16,8 @@ type NotionParent struct {
 }
 
 type NotionBlock struct {
-	Object           string               `json:"object"`
-	Type             string               `json:"type"`
+	Object           string                `json:"object"`
+	Type             string                `json:"type"`
 	Paragraph        *NotionParagraphBlock `json:"paragraph,omitempty"`
 	Heading1         *NotionHeadingBlock   `json:"heading_1,omitempty"`
 	Heading2         *NotionHeadingBlock   `json:"heading_2,omitempty"`
@@ -39,12 +39,12 @@ type NotionListItemBlock struct {
 }
 
 type NotionRichText struct {
-	Type string           `json:"type"`
+	Type string             `json:"type"`
 	Text *NotionTextContent `json:"text,omitempty"`
 }
 
 type NotionTextContent struct {
-	Content string `json:"content"`
+	Content string      `json:"content"`
 	Link    *NotionLink `json:"link,omitempty"`
 }
 
@@ -95,10 +95,10 @@ type NotionSort struct {
 
 // ページクエリのレスポンス構造体
 type NotionQueryResponse struct {
-	Object     string                     `json:"object"`
-	Results    []NotionPage               `json:"results"`
-	NextCursor string                     `json:"next_cursor"`
-	HasMore    bool                       `json:"has_more"`
+	Object     string       `json:"object"`
+	Results    []NotionPage `json:"results"`
+	NextCursor string       `json:"next_cursor"`
+	HasMore    bool         `json:"has_more"`
 }
 
 type NotionPage struct {
