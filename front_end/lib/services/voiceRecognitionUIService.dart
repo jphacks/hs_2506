@@ -397,6 +397,12 @@ class VoiceRecognitionUIService extends ChangeNotifier {
     stopFlashing();
     resetKeywordDisplay();
 
+    // recognizedTextsを初期化
+    recognizedTexts = ["認識結果"];
+    detectedKeywords = [];
+    currentIndex = 0;
+    notifyListeners();
+
     print("🛑 音声認識を停止しました");
   }
 
