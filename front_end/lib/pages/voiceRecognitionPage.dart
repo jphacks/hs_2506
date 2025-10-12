@@ -69,6 +69,99 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
     uiService.proposeCalendarEvent(testProposal);
   }
 
+  // 【本番用】音声認識テキストをバックエンドで処理する関数
+  Future<void> _processVoiceTextProduction(
+      BuildContext context, VoiceRecognitionUIService uiService) async {
+    final recognitionProvider =
+        Provider.of<RecognitionProvider>(context, listen: false);
+    final keywordProvider =
+        Provider.of<KeywordProvider>(context, listen: false);
+
+    // 音声認識テキストを取得
+    final voiceText = recognitionProvider.lastWords;
+
+    if (voiceText.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('音声認識テキストがありません'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    // キーワードを取得（オプション）
+    String? keyword;
+    if (uiService.detectedKeywords.isNotEmpty) {
+      keyword = uiService.detectedKeywords.first;
+    }
+
+    // ローディング表示
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => Center(
+        child: Container(
+          padding: EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(),
+              SizedBox(height: 16),
+              Text('バックエンドで処理中...', style: TextStyle(color: Colors.black)),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    try {
+      // バックエンドで音声テキストを処理
+      final success = await uiService.processVoiceTextWithBackend(
+        context,
+        text: voiceText,
+        keyword: keyword,
+      );
+
+      // ローディング閉じる
+      Navigator.pop(context);
+
+      if (success) {
+        // 成功メッセージ
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('✅ バックエンド処理が完了しました！'),
+            backgroundColor: Colors.green,
+          ),
+        );
+      } else {
+        // エラーメッセージ
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('⚠️ バックエンドからの応答がありませんでした'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+      }
+    } catch (e) {
+      // ローディング閉じる
+      Navigator.pop(context);
+
+      // エラー表示
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('❌ エラー: $e'),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 5),
+        ),
+      );
+    }
+  }
+
   // 【テスト用】バックエンドからデータを取得してボトムシートを表示する関数
   Future<void> _testBackendData(
       BuildContext context, VoiceRecognitionUIService uiService) async {
@@ -278,6 +371,27 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
                                 ),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.blue,
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 20, vertical: 14),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(height: 12),
+                              // 【本番用】音声テキストをバックエンドで処理
+                              ElevatedButton.icon(
+                                onPressed: () {
+                                  _processVoiceTextProduction(context, uiService);
+                                },
+                                icon: Icon(Icons.auto_awesome,
+                                    color: Colors.white),
+                                label: Text(
+                                  '【本番】音声テキストを処理',
+                                  style: TextStyle(color: Colors.white),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.green,
                                   padding: EdgeInsets.symmetric(
                                       horizontal: 20, vertical: 14),
                                   shape: RoundedRectangleBorder(
