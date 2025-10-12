@@ -24,7 +24,7 @@ class VoiceRecognitionWidgets {
       child: Text(
         recognizedTexts[0].isEmpty ? '音声認識結果がここに表示されます' : recognizedTexts[0],
         style: TextStyle(
-          color: Colors.black87,
+          color: recognizedTexts[0] == '認識結果' ? Colors.grey[400] : Colors.black87,
           fontSize: 16,
           height: 1.5,
         ),
