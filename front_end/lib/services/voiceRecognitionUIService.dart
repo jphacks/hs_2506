@@ -15,8 +15,8 @@ class VoiceRecognitionUIService extends ChangeNotifier {
   final VoiceRecognitionService _voiceService = VoiceRecognitionService();
 
   // UI状態管理用の変数
-  List<String> recognizedTexts = ["認識結果1", "認識結果2", "認識結果3"];
-  List<String> summarizedTexts = ["要約1", "要約2", "要約3"];
+  List<String> recognizedTexts = ["ここに認識結果が表示されます"];
+  // List<String> summarizedTexts = ["要約1", "要約2", "要約3"];
   String keyword = "キーワード検出待機中";
   List<String> detectedKeywords = [];
 
@@ -95,7 +95,8 @@ class VoiceRecognitionUIService extends ChangeNotifier {
           startFlashing();
 
           // 【本番】バックエンドに音声テキストを送信して要約とカレンダー情報を取得
-          final firstKeyword = detectedKeywords.isNotEmpty ? detectedKeywords.first : null;
+          final firstKeyword =
+              detectedKeywords.isNotEmpty ? detectedKeywords.first : null;
           processVoiceTextWithBackend(
             context,
             text: newRecognizedText,
@@ -126,18 +127,9 @@ class VoiceRecognitionUIService extends ChangeNotifier {
 
   // テキストリストの更新
   void _updateTextLists(String recognizedText, String summarizedText) {
-    if (recognizedTexts.length > 3) {
-      recognizedTexts.removeAt(0);
-      summarizedTexts.removeAt(0);
-    }
-    recognizedTexts.add(recognizedText);
-    summarizedTexts.add(summarizedText);
-
-    if (recognizedText.length > 100) {
-      recognizedTexts = ["", "", ""];
-      summarizedTexts = ["", "", ""];
-    }
-    currentIndex = recognizedTexts.length - 1;
+    // カードが1つだけなので、常に最新のテキストで上書き
+    recognizedTexts = [recognizedText];
+    currentIndex = 0;
   }
 
   // 点滅を開始する
@@ -303,38 +295,37 @@ class VoiceRecognitionUIService extends ChangeNotifier {
         print('📅 ${result.calendarEvents.length}個のカレンダーイベントを取得');
 
         // CalendarEventからCalendarEventProposalに変換
-        final proposals = result.calendarEvents
-            .map((event) {
-              // event.startとevent.endをEventTimeに変換
-              EventTime? startTime;
-              if (event.start != null) {
-                final startJson = (event.start as dynamic).toJson();
-                startTime = EventTime.fromJson(startJson);
-              }
+        final proposals = result.calendarEvents.map((event) {
+          // event.startとevent.endをEventTimeに変換
+          EventTime? startTime;
+          if (event.start != null) {
+            final startJson = (event.start as dynamic).toJson();
+            startTime = EventTime.fromJson(startJson);
+          }
 
-              EventTime? endTime;
-              if (event.end != null) {
-                final endJson = (event.end as dynamic).toJson();
-                endTime = EventTime.fromJson(endJson);
-              }
+          EventTime? endTime;
+          if (event.end != null) {
+            final endJson = (event.end as dynamic).toJson();
+            endTime = EventTime.fromJson(endJson);
+          }
 
-              Reminders? reminders;
-              if (event.reminders != null) {
-                final remindersJson = (event.reminders as dynamic).toJson();
-                reminders = Reminders.fromJson(remindersJson);
-              }
+          Reminders? reminders;
+          if (event.reminders != null) {
+            final remindersJson = (event.reminders as dynamic).toJson();
+            reminders = Reminders.fromJson(remindersJson);
+          }
 
-              return CalendarEventProposal(
-                summary: event.summary ?? 'イベント',
-                description: event.description,
-                start: startTime ?? EventTime(dateTime: DateTime.now().toIso8601String()),
-                end: endTime,
-                location: event.location,
-                attendees: event.attendees,
-                reminders: reminders,
-              );
-            })
-            .toList();
+          return CalendarEventProposal(
+            summary: event.summary ?? 'イベント',
+            description: event.description,
+            start: startTime ??
+                EventTime(dateTime: DateTime.now().toIso8601String()),
+            end: endTime,
+            location: event.location,
+            attendees: event.attendees,
+            reminders: reminders,
+          );
+        }).toList();
 
         // 複数イベントをキューに追加して順番に表示
         proposeMultipleEvents(proposals);
@@ -396,6 +387,12 @@ class VoiceRecognitionUIService extends ChangeNotifier {
     timer?.cancel();
     stopFlashing();
     resetKeywordDisplay();
+
+    // recognizedTextsを初期化
+    recognizedTexts = ["ここに認識結果が表示されます"];
+    detectedKeywords = [];
+    currentIndex = 0;
+    notifyListeners();
 
     print("🛑 音声認識を停止しました");
   }

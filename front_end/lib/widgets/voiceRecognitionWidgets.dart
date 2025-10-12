@@ -10,7 +10,7 @@ class VoiceRecognitionWidgets {
   static Widget buildRecognitionCard({
     required BuildContext context,
     required List<String> recognizedTexts,
-    required List<String> summarizedTexts,
+    // required List<String> summarizedTexts,
     required double cardHeight,
   }) {
     return Container(
@@ -22,9 +22,17 @@ class VoiceRecognitionWidgets {
         border: Border.all(color: Colors.grey[300]!, width: 1),
       ),
       child: Text(
-        recognizedTexts[0].isEmpty ? '音声認識結果がここに表示されます' : recognizedTexts[0],
+        recognizedTexts.isEmpty ||
+                recognizedTexts[0].isEmpty ||
+                recognizedTexts[0] == 'ここに認識結果が表示されます'
+            ? '音声認識結果がここに表示されます'
+            : recognizedTexts[0],
         style: TextStyle(
-          color: Colors.black87,
+          color: (recognizedTexts.isEmpty ||
+                  recognizedTexts[0].isEmpty ||
+                  recognizedTexts[0] == 'ここに認識結果が表示されます')
+              ? Colors.grey[400]
+              : Colors.black87,
           fontSize: 16,
           height: 1.5,
         ),
@@ -284,7 +292,8 @@ class VoiceRecognitionWidgets {
                     value: '+ 新しい授業を追加',
                     child: Row(
                       children: [
-                        Icon(Icons.add_circle_outline, size: 18, color: Colors.blue[300]),
+                        Icon(Icons.add_circle_outline,
+                            size: 18, color: Colors.blue[300]),
                         const SizedBox(width: 8),
                         Text(
                           '新しい授業を追加',
