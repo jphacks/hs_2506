@@ -8,11 +8,8 @@ import '../providers/keywordProvider.dart';
 import '../dialogs/settingDialog.dart';
 import '../dialogs/keywordSettingDialog.dart';
 import '../services/voiceRecognitionUIService.dart';
-import '../services/backend_test_service.dart';
 import '../widgets/voiceRecognitionWidgets.dart';
 import '../models/calendar_event_proposal.dart';
-import '../models/event_time.dart';
-import '../models/reminder.dart';
 import '/auth/googleSignIn.dart';
 import 'signIn.dart';
 
@@ -29,114 +26,6 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
   void _showKeywordDialog(
       BuildContext context, KeywordProvider keywordProvider) {
     showKeywordSettingDialog(context);
-  }
-
-  // 【テスト用】詳細なモックデータでボトムシートを表示する関数
-  void _showTestBottomSheet(VoiceRecognitionUIService uiService) {
-    // 開始・終了日時の計算
-    final startDateTime = DateTime.now().add(Duration(days: 1, hours: 10));
-    final endDateTime =
-        DateTime.now().add(Duration(days: 1, hours: 11, minutes: 30));
-
-    // 充実したモックデータを作成（新しい構造に対応）
-    final testProposal = CalendarEventProposal(
-      summary: 'プロジェクトキックオフミーティング',
-      description: 'Q1の新プロジェクトについての初回ミーティングです。\n全メンバー参加必須。',
-      start: EventTime(
-        dateTime: startDateTime.toIso8601String(),
-        timeZone: 'Asia/Tokyo',
-      ),
-      end: EventTime(
-        dateTime: endDateTime.toIso8601String(),
-        timeZone: 'Asia/Tokyo',
-      ),
-      location: '本社3F 会議室A',
-      attendees: [
-        'tanaka@example.com',
-        'suzuki@example.com',
-        'sato@example.com',
-      ],
-      reminders: Reminders(
-        useDefault: false,
-        overrides: [
-          ReminderMethod(method: 'email', minutes: 1440), // 1日前にメール
-          ReminderMethod(method: 'popup', minutes: 30), // 30分前にポップアップ
-        ],
-      ),
-    );
-
-    // UIサービス経由でイベント提案を設定
-    uiService.proposeCalendarEvent(testProposal);
-  }
-
-  // 【テスト用】バックエンドからデータを取得してボトムシートを表示する関数
-  Future<void> _testBackendData(
-      BuildContext context, VoiceRecognitionUIService uiService) async {
-    final backendService = BackendTestService();
-
-    // ローディング表示
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => Center(
-        child: Container(
-          padding: EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CircularProgressIndicator(),
-              SizedBox(height: 16),
-              Text('バックエンドからデータ取得中...', style: TextStyle(color: Colors.black)),
-            ],
-          ),
-        ),
-      ),
-    );
-
-    try {
-      // バックエンドからカレンダーイベントを取得
-      final events = await backendService.runTestCase();
-
-      // ローディング閉じる
-      Navigator.pop(context);
-
-      if (events.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('カレンダーイベントが取得できませんでした'),
-            backgroundColor: Colors.orange,
-          ),
-        );
-        return;
-      }
-
-      // 成功メッセージ
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('✅ ${events.length}個のイベントを取得しました！'),
-          backgroundColor: Colors.green,
-        ),
-      );
-
-      // 全イベントをキューに追加（順番に表示される）
-      uiService.proposeMultipleEvents(events);
-    } catch (e) {
-      // ローディング閉じる
-      Navigator.pop(context);
-
-      // エラー表示
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('❌ エラー: $e'),
-          backgroundColor: Colors.red,
-          duration: Duration(seconds: 5),
-        ),
-      );
-    }
   }
 
   @override
@@ -244,47 +133,6 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
                                 classProvider: classProvider,
                               ),
                               SizedBox(height: 30),
-                              // 【テスト用】ボトムシート表示ボタン
-                              ElevatedButton.icon(
-                                onPressed: () {
-                                  _showTestBottomSheet(uiService);
-                                },
-                                icon: Icon(Icons.calendar_today,
-                                    color: Colors.white),
-                                label: Text(
-                                  '【テスト】モックデータでボトムシート表示',
-                                  style: TextStyle(color: Colors.white),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.deepOrange,
-                                  padding: EdgeInsets.symmetric(
-                                      horizontal: 20, vertical: 14),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(height: 12),
-                              // 【テスト用】バックエンドからデータ取得ボタン
-                              ElevatedButton.icon(
-                                onPressed: () {
-                                  _testBackendData(context, uiService);
-                                },
-                                icon: Icon(Icons.cloud_download,
-                                    color: Colors.white),
-                                label: Text(
-                                  '【テスト】バックエンドから取得',
-                                  style: TextStyle(color: Colors.white),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.blue,
-                                  padding: EdgeInsets.symmetric(
-                                      horizontal: 20, vertical: 14),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                ),
-                              ),
                             ],
                           ),
                         ),
