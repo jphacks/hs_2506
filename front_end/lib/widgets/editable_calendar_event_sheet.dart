@@ -481,7 +481,7 @@ class _EditableCalendarEventSheetState
             children: [
               // 左側：スキップボタン（以前は閉じるボタン）
               IconButton(
-                icon: Icon(Icons.skip_next, color: Colors.black),
+                icon: Icon(Icons.close, color: Colors.black),
                 tooltip: 'スキップして次へ',
                 onPressed: () {
                   // ボトムシートを閉じてスキップ処理を行い、Undoを表示する
