@@ -80,7 +80,7 @@ func New() *Config {
 	if notionDatabaseID == "" {
 		log.Println("Warning: NOTION_DATABASE_ID is not set")
 	} else {
-		log.Printf("NOTION_DATABASE_ID loaded successfully (length: %d)", len(notionDatabaseID))
+		log.Printf("NOTION_DATABASE_ID loaded successfully: %s", notionDatabaseID)
 	}
 
 	return &Config{
