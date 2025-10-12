@@ -3,6 +3,7 @@ import '../models/calendar_event_proposal.dart';
 import '../models/event_time.dart';
 import '../models/reminder.dart';
 import '../services/voiceRecognitionUIService.dart';
+import '../services/googleCalendarService.dart';
 
 /// 編集可能なカレンダーイベント確認用ボトムシート
 class EditableCalendarEventSheet extends StatefulWidget {
@@ -578,7 +579,7 @@ class _EditableCalendarEventSheetState
   }
 
   // 確認処理
-  void _handleConfirm() {
+  void _handleConfirm() async {
     // 予定名チェック
     if (_summaryController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -630,9 +631,37 @@ class _EditableCalendarEventSheetState
           : null,
     );
 
-    Navigator.pop(context);
-    widget.onConfirm(updatedProposal);
-    // 次のイベントを表示（キューが空なら何もしない）
-    widget.uiService.confirmAndNext();
+    // カレンダーに追加
+    try {
+      final calendarService = GoogleCalendarService();
+      await calendarService.createEventFromProposal(updatedProposal);
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('✅ カレンダーに追加しました: ${updatedProposal.summary}'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    } catch (e) {
+      print('❌ カレンダー追加エラー: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('⚠️ カレンダー追加に失敗しました: $e'),
+            duration: Duration(seconds: 3),
+            backgroundColor: Colors.orange,
+          ),
+        );
+      }
+    }
+
+    if (mounted) {
+      Navigator.pop(context);
+      widget.onConfirm(updatedProposal);
+      // 次のイベントを表示（キューが空なら何もしない）
+      widget.uiService.confirmAndNext();
+    }
   }
 }
