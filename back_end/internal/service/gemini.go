@@ -214,7 +214,7 @@ type FirstStageResult struct {
 
 // 第1段階：要約生成とカレンダー情報有無の判定
 func generateSummaryWithCalendarCheck(ctx context.Context, client *genai.Client, text, keyword string) (*FirstStageResult, error) {
-	prompt := fmt.Sprintf(`以下のテキストを%sに関して簡潔に要約してください（200文字以内）。
+	prompt := fmt.Sprintf(`以下のテキストを%sに関して簡潔に要約してください（200文字以内）。【Notionメモ】を少し優先してください。
 また、このテキストにカレンダーに追加すべきスケジュールやイベント情報が含まれているかを判定してください。
 
 テキスト: %s
