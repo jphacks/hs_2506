@@ -22,9 +22,17 @@ class VoiceRecognitionWidgets {
         border: Border.all(color: Colors.grey[300]!, width: 1),
       ),
       child: Text(
-        recognizedTexts[0].isEmpty ? '音声認識結果がここに表示されます' : recognizedTexts[0],
+        recognizedTexts.isEmpty ||
+                recognizedTexts[0].isEmpty ||
+                recognizedTexts[0] == 'ここに認識結果が表示されます'
+            ? '音声認識結果がここに表示されます'
+            : recognizedTexts[0],
         style: TextStyle(
-          color: recognizedTexts[0] == '認識結果' ? Colors.grey[400] : Colors.black87,
+          color: (recognizedTexts.isEmpty ||
+                  recognizedTexts[0].isEmpty ||
+                  recognizedTexts[0] == 'ここに認識結果が表示されます')
+              ? Colors.grey[400]
+              : Colors.black87,
           fontSize: 16,
           height: 1.5,
         ),

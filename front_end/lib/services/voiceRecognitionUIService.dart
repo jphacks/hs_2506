@@ -15,7 +15,7 @@ class VoiceRecognitionUIService extends ChangeNotifier {
   final VoiceRecognitionService _voiceService = VoiceRecognitionService();
 
   // UI状態管理用の変数
-  List<String> recognizedTexts = ["認識結果"];
+  List<String> recognizedTexts = ["ここに認識結果が表示されます"];
   // List<String> summarizedTexts = ["要約1", "要約2", "要約3"];
   String keyword = "キーワード検出待機中";
   List<String> detectedKeywords = [];
@@ -389,7 +389,7 @@ class VoiceRecognitionUIService extends ChangeNotifier {
     resetKeywordDisplay();
 
     // recognizedTextsを初期化
-    recognizedTexts = ["認識結果"];
+    recognizedTexts = ["ここに認識結果が表示されます"];
     detectedKeywords = [];
     currentIndex = 0;
     notifyListeners();
