@@ -467,44 +467,74 @@ class _EditableCalendarEventSheetState
 
   // ヘッダーウィジェット
   Widget _buildHeader() {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // 左側：閉じるボタン
-          IconButton(
-            icon: Icon(Icons.close, color: Colors.black),
-            onPressed: () {
-              Navigator.pop(context);
-              widget.uiService.clearEventProposal();
-            },
-          ),
+    final totalEvents =
+        widget.uiService.currentEventNumber + widget.uiService.eventQueueLength;
+    final hasMultipleEvents = totalEvents > 1;
 
-          // 中央：ドラッグハンドル
-          Container(
-            width: 40,
-            height: 5,
-            decoration: BoxDecoration(
-              color: Colors.grey[300],
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-
-          // 右側：保存ボタン
-          TextButton(
-            onPressed: _handleConfirm,
-            child: Text(
-              '保存',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.blue,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // 左側：スキップボタン（以前は閉じるボタン）
+              IconButton(
+                icon: Icon(Icons.close, color: Colors.black),
+                tooltip: 'スキップして次へ',
+                onPressed: () {
+                  // ボトムシートを閉じてスキップ処理を行い、Undoを表示する
+                  Navigator.pop(context);
+                  widget.uiService.skipCurrentEvent();
+                },
               ),
-            ),
+
+              // 中央：進捗表示またはドラッグハンドル
+              if (hasMultipleEvents)
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.blue[50],
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    '$totalEvents個中${widget.uiService.currentEventNumber}個目',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.blue[700],
+                    ),
+                  ),
+                )
+              else
+                Container(
+                  width: 40,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[300],
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+
+              // 右側：保存ボタン
+              TextButton(
+                onPressed: _handleConfirm,
+                child: Text(
+                  '保存',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.blue,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+
+        // （スキップボタンはヘッダーの左側に統合したため、下のボタンは削除）
+      ],
     );
   }
 
@@ -602,6 +632,7 @@ class _EditableCalendarEventSheetState
 
     Navigator.pop(context);
     widget.onConfirm(updatedProposal);
-    widget.uiService.clearEventProposal();
+    // 次のイベントを表示（キューが空なら何もしない）
+    widget.uiService.confirmAndNext();
   }
 }
