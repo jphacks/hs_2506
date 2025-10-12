@@ -1,7 +1,6 @@
 # TaskEcho(ver2.0)
+<img width="1080" height="2412" alt="2025年10月12日のスクリーンショット" src="https://github.com/user-attachments/assets/bfbb047c-3d83-4bf7-8a5b-2dafce80f7bc" />
 
-[![IMAGE ALT TEXT HERE](<img width="1080" height="2412" alt="2025年10月12日のスクリーンショット" src="https://github.com/user-attachments/assets/6c332cc0-a123-4b97-b472-757fadbc651f" />)
-]
 
 ## 製品概要
 授業中の聞き逃し防止アプリをよりリアルタイムで使用することに特化させました！
