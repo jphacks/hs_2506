@@ -16,12 +16,14 @@ type NotionParent struct {
 }
 
 type NotionBlock struct {
-	Object    string               `json:"object"`
-	Type      string               `json:"type"`
-	Paragraph *NotionParagraphBlock `json:"paragraph,omitempty"`
-	Heading1  *NotionHeadingBlock   `json:"heading_1,omitempty"`
-	Heading2  *NotionHeadingBlock   `json:"heading_2,omitempty"`
-	Heading3  *NotionHeadingBlock   `json:"heading_3,omitempty"`
+	Object           string               `json:"object"`
+	Type             string               `json:"type"`
+	Paragraph        *NotionParagraphBlock `json:"paragraph,omitempty"`
+	Heading1         *NotionHeadingBlock   `json:"heading_1,omitempty"`
+	Heading2         *NotionHeadingBlock   `json:"heading_2,omitempty"`
+	Heading3         *NotionHeadingBlock   `json:"heading_3,omitempty"`
+	BulletedListItem *NotionListItemBlock  `json:"bulleted_list_item,omitempty"`
+	NumberedListItem *NotionListItemBlock  `json:"numbered_list_item,omitempty"`
 }
 
 type NotionParagraphBlock struct {
@@ -29,6 +31,10 @@ type NotionParagraphBlock struct {
 }
 
 type NotionHeadingBlock struct {
+	RichText []NotionRichText `json:"rich_text"`
+}
+
+type NotionListItemBlock struct {
 	RichText []NotionRichText `json:"rich_text"`
 }
 
