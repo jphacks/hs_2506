@@ -48,7 +48,8 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
           }
 
           return Scaffold(
-            backgroundColor: uiService.isFlashing ? uiService.backgroundColor : Colors.white,
+            backgroundColor:
+                uiService.isFlashing ? uiService.backgroundColor : Colors.white,
             appBar: AppBar(
               backgroundColor: Colors.white,
               elevation: 0,
@@ -85,63 +86,77 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
                 ),
               ],
             ),
-            body: SafeArea(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20.0),
-                child: Column(
-                  children: [
-                    // 上部：授業選択
-                    VoiceRecognitionWidgets.buildClassDropdown(
-                      context: context,
-                      classProvider: classProvider,
-                    ),
-                    const SizedBox(height: 20),
+            body: Stack(
+              children: [
+                // 背景レイヤー（グラデーションまたは点滅）
+                if (!uiService.isFlashing)
+                  Container(color: Colors.white)
+                else
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 500),
+                    color: uiService.backgroundColor,
+                  ),
 
-                    // キーワード表示
-                    VoiceRecognitionWidgets.buildKeywordContainer(
-                      context: context,
-                      keyword: uiService.keyword,
-                      keywordProvider: keywordProvider,
-                      existKeyword: uiService.existKeyword,
-                    ),
-                    const SizedBox(height: 40),
+                // コンテンツレイヤー
+                SafeArea(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(20.0),
+                    child: Column(
+                      children: [
+                        // 上部：授業選択
+                        VoiceRecognitionWidgets.buildClassDropdown(
+                          context: context,
+                          classProvider: classProvider,
+                        ),
+                        const SizedBox(height: 20),
 
-                    // 中央：録音ボタン（大きく、目立つように）
-                    VoiceRecognitionWidgets.buildRecordingButton(
-                      context: context,
-                      isRecognizing: recognitionProvider.isRecognizing,
-                      onPressed: () {
-                        if (recognitionProvider.isRecognizing) {
-                          uiService.stopRecording(context);
-                        } else {
-                          uiService.startRecording(context);
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 16),
+                        // キーワード表示
+                        VoiceRecognitionWidgets.buildKeywordContainer(
+                          context: context,
+                          keyword: uiService.keyword,
+                          keywordProvider: keywordProvider,
+                          existKeyword: uiService.existKeyword,
+                        ),
+                        const SizedBox(height: 40),
 
-                    // 録音状態テキスト
-                    Text(
-                      recognitionProvider.isRecognizing
-                          ? '録音中...'
-                          : 'タップして録音開始',
-                      style: TextStyle(
-                        color: Colors.grey[600],
-                        fontSize: 14,
-                      ),
-                    ),
-                    const SizedBox(height: 40),
+                        // 中央：録音ボタン（大きく、目立つように）
+                        VoiceRecognitionWidgets.buildRecordingButton(
+                          context: context,
+                          isRecognizing: recognitionProvider.isRecognizing,
+                          onPressed: () {
+                            if (recognitionProvider.isRecognizing) {
+                              uiService.stopRecording(context);
+                            } else {
+                              uiService.startRecording(context);
+                            }
+                          },
+                        ),
+                        const SizedBox(height: 16),
 
-                    // 下部：認識結果カード
-                    VoiceRecognitionWidgets.buildRecognitionCard(
-                      context: context,
-                      recognizedTexts: uiService.recognizedTexts,
-                      summarizedTexts: uiService.summarizedTexts,
-                      cardHeight: 120,
+                        // 録音状態テキスト
+                        Text(
+                          recognitionProvider.isRecognizing
+                              ? '録音中...'
+                              : 'タップして録音開始',
+                          style: TextStyle(
+                            color: Colors.grey[600],
+                            fontSize: 14,
+                          ),
+                        ),
+                        const SizedBox(height: 40),
+
+                        // 下部：認識結果カード
+                        VoiceRecognitionWidgets.buildRecognitionCard(
+                          context: context,
+                          recognizedTexts: uiService.recognizedTexts,
+                          summarizedTexts: uiService.summarizedTexts,
+                          cardHeight: 120,
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
           );
         },
