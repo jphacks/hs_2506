@@ -48,7 +48,7 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
           }
 
           return Scaffold(
-            backgroundColor: Colors.white,
+            backgroundColor: uiService.isFlashing ? uiService.backgroundColor : Colors.white,
             appBar: AppBar(
               backgroundColor: Colors.white,
               elevation: 0,
