@@ -15,7 +15,7 @@ class VoiceRecognitionUIService extends ChangeNotifier {
   final VoiceRecognitionService _voiceService = VoiceRecognitionService();
 
   // UI状態管理用の変数
-  List<String> recognizedTexts = ["認識結果1", "認識結果2", "認識結果3"];
+  List<String> recognizedTexts = ["認識結果"];
   // List<String> summarizedTexts = ["要約1", "要約2", "要約3"];
   String keyword = "キーワード検出待機中";
   List<String> detectedKeywords = [];
