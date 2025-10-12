@@ -13,7 +13,7 @@
 <img width="1465" height="688" alt="スクリーンショット 2025-10-12 23 21 04" src="https://github.com/user-attachments/assets/87a9171b-f80f-4f06-8c6f-9be96061eb14" />
 
 - Notionとの連携機能を追加し、自分のメモとキーワード周辺の文字列をすり合わせて、要約として出力
-  <img width="1080" height="2412" alt="2025年10月12日のスクリーンショット (1)" src="https://github.com/user-attachments/assets/3720973e-70b4-438c-b944-011ac8f06391" />
+  <img width="540" height="1206" alt="2025年10月12日のスクリーンショット (1)" src="https://github.com/user-attachments/assets/3720973e-70b4-438c-b944-011ac8f06391" />
 
 - 要約時に時刻情報があるかどうかを判断し、時刻情報がある場合、もう一度Geminiにgoogleカレンダー登録に必要な情報を抽出してもらう
 
