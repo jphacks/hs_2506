@@ -1,5 +1,5 @@
 # TaskEcho(ver2.0)
-<img width="1080" height="2412" alt="2025年10月12日のスクリーンショット" src="https://github.com/user-attachments/assets/bfbb047c-3d83-4bf7-8a5b-2dafce80f7bc" />
+<img width="540" height="1206" alt="2025年10月12日のスクリーンショット" src="https://github.com/user-attachments/assets/bfbb047c-3d83-4bf7-8a5b-2dafce80f7bc" />
 
 
 ## 製品概要
