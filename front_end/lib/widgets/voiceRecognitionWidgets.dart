@@ -125,7 +125,8 @@ class VoiceRecognitionWidgets {
             const SizedBox(height: 8),
             Row(
               children: [
-                Icon(Icons.notifications_active, color: Colors.orange, size: 16),
+                Icon(Icons.notifications_active,
+                    color: Colors.orange, size: 16),
                 const SizedBox(width: 4),
                 Text(
                   '検出: $keyword',
@@ -163,6 +164,20 @@ class VoiceRecognitionWidgets {
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
                 hint: Text("授業を選択", style: TextStyle(color: Colors.grey[600])),
+                // 選択中のテキストのスタイル（ここで色を変更）
+                style: TextStyle(color: Colors.blue[700], fontSize: 16),
+                // ドロップダウンのポップアップ背景色を黒にする（ポップ時は背景黒、テキストは白に）
+                dropdownColor: Colors.black,
+                // 選択時に表示されるウィジェットをカスタムして、非ポップ状態では黒いテキストにする
+                selectedItemBuilder: (BuildContext context) {
+                  return classProvider.classes.map<Widget>((String value) {
+                    return Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(value,
+                          style: TextStyle(color: Colors.black, fontSize: 16)),
+                    );
+                  }).toList();
+                },
                 value: classProvider.selectedClass,
                 isExpanded: true,
                 onChanged: (String? newValue) {
@@ -174,7 +189,8 @@ class VoiceRecognitionWidgets {
                     .map<DropdownMenuItem<String>>((String value) {
                   return DropdownMenuItem<String>(
                     value: value,
-                    child: Text(value),
+                    // ドロップダウン内の各アイテムのテキスト色を白に変更
+                    child: Text(value, style: TextStyle(color: Colors.white)),
                   );
                 }).toList(),
               ),

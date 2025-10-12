@@ -11,6 +11,7 @@ import '../widgets/voiceRecognitionWidgets.dart';
 import '../models/calendar_event_proposal.dart';
 import '/auth/googleSignIn.dart';
 import 'signIn.dart';
+import 'keywordHistoryPage.dart';
 
 class VoiceRecognitionPage extends StatefulWidget {
   @override
@@ -66,12 +67,23 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
                 ),
               ),
               actions: [
+                IconButton(
+                  icon: const Icon(Icons.history, color: Colors.black87),
+                  tooltip: 'キーワード履歴',
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => KeywordHistoryPage()),
+                    );
+                  },
+                ),
                 VoiceRecognitionWidgets.buildSettingsButton(
                   context: context,
                   onPressed: () => showSettingsDialog(context),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.logout_outlined, color: Colors.black87),
+                  icon:
+                      const Icon(Icons.logout_outlined, color: Colors.black87),
                   onPressed: () async {
                     await FirebaseAuth.instance.signOut();
                     await GoogleAuth.signOut();
@@ -124,7 +136,9 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
 
                     // 録音状態テキスト
                     Text(
-                      recognitionProvider.isRecognizing ? '録音中...' : 'タップして録音開始',
+                      recognitionProvider.isRecognizing
+                          ? '録音中...'
+                          : 'タップして録音開始',
                       style: TextStyle(
                         color: Colors.grey[600],
                         fontSize: 14,
