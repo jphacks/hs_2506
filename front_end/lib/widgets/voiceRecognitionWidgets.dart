@@ -14,7 +14,7 @@ class VoiceRecognitionWidgets {
     required double cardHeight,
   }) {
     return GestureDetector(
-      onTap: () {
+      /* onTap: () { 
         showDialog(
           context: context,
           builder: (BuildContext context) {
@@ -47,7 +47,7 @@ class VoiceRecognitionWidgets {
             );
           },
         );
-      },
+      }, */
       child: Container(
         width: double.infinity,
         height: cardHeight,
