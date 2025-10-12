@@ -6,271 +6,199 @@ import '../services/voiceRecognitionUIService.dart';
 import 'editable_calendar_event_sheet.dart';
 
 class VoiceRecognitionWidgets {
-  // 認識結果を表示するカード
+  // 認識結果を表示するシンプルなカード
   static Widget buildRecognitionCard({
     required BuildContext context,
     required List<String> recognizedTexts,
     required List<String> summarizedTexts,
     required double cardHeight,
   }) {
-    return GestureDetector(
-      /* onTap: () { 
-        showDialog(
-          context: context,
-          builder: (BuildContext context) {
-            return AlertDialog(
-              content: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    Text(
-                      recognizedTexts[0],
-                      style: TextStyle(fontSize: 20, color: Colors.yellow),
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: 20),
-                    Text(
-                      recognizedTexts[0],
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: 20),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: Text('閉じる'),
-                ),
-              ],
-            );
-          },
-        );
-      }, */
-      child: Container(
-        width: double.infinity,
-        height: cardHeight,
-        padding: EdgeInsets.all(20.0),
-        margin: EdgeInsets.symmetric(vertical: 20.0),
-        decoration: BoxDecoration(
-          color: Colors.black54,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black26,
-              blurRadius: 10,
-              offset: Offset(0, 5),
-            ),
-          ],
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20.0),
+      decoration: BoxDecoration(
+        color: Colors.grey[100],
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey[300]!, width: 1),
+      ),
+      child: Text(
+        recognizedTexts[0].isEmpty ? '音声認識結果がここに表示されます' : recognizedTexts[0],
+        style: TextStyle(
+          color: Colors.black87,
+          fontSize: 16,
+          height: 1.5,
         ),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              Text(
-                recognizedTexts[0],
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 24, // フォントサイズを大きく
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
+        maxLines: 4,
+        overflow: TextOverflow.ellipsis,
       ),
     );
   }
 
-  // 録音開始/停止ボタン
+  // シンプルな録音ボタン（大きめ、中央配置向け）
   static Widget buildRecordingButton({
     required BuildContext context,
     required bool isRecognizing,
     required VoidCallback onPressed,
   }) {
-    return ElevatedButton.icon(
-      icon: Icon(
-        isRecognizing ? Icons.stop : Icons.mic,
-        color: Colors.black,
-      ),
-      label: Text(
-        isRecognizing ? '停止' : '開始',
-        style: TextStyle(color: Colors.black),
-      ),
-      onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: isRecognizing ? Colors.redAccent : Colors.tealAccent,
-        padding: EdgeInsets.symmetric(horizontal: 45, vertical: 21),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(30),
+    return GestureDetector(
+      onTap: onPressed,
+      child: Container(
+        width: 120,
+        height: 120,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: isRecognizing ? Colors.red[400] : Colors.blue[500],
         ),
-        elevation: 10,
+        child: Icon(
+          isRecognizing ? Icons.stop_rounded : Icons.mic_rounded,
+          size: 56,
+          color: Colors.white,
+        ),
       ),
     );
   }
 
-  // キーワード表示コンテナ
+  // キーワード表示（シンプルなチップス表示）
   static Widget buildKeywordContainer({
     required BuildContext context,
     required String keyword,
     required KeywordProvider keywordProvider,
-    bool existKeyword = false, // キーワード存在フラグを追加
-    required VoidCallback onKeywordSettingsPressed, // コールバック関数を追加
+    bool existKeyword = false,
+    required VoidCallback onKeywordSettingsPressed,
   }) {
     return Container(
-      padding: EdgeInsets.all(16.0),
+      width: double.infinity,
+      padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
-        color: Colors.black54,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black26,
-            blurRadius: 10,
-            offset: Offset(0, 5),
-          ),
-        ],
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: existKeyword ? Colors.orange[300]! : Colors.grey[300]!,
+          width: 2,
+        ),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            keyword,
-            style: TextStyle(
-              color: existKeyword ? Colors.redAccent : Colors.greenAccent,
-              fontSize: 24,
-              // fontWeight: FontWeight.bold,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: 10),
-          // 登録済みキーワード一覧
-          if (keywordProvider.keywords.isNotEmpty)
-            Container(
-              padding: EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.black38,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "登録キーワード:",
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.white70,
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    children: keywordProvider.keywords
-                        .map((k) => Chip(
-                              label: Text(k),
-                              backgroundColor: Colors.blueGrey,
-                              labelStyle: TextStyle(color: Colors.white),
-                            ))
-                        .toList(),
-                  ),
-                ],
-              ),
-            ),
-          SizedBox(height: 12),
-          // キーワード設定ボタンを復活！
-          Center(
-            child: ElevatedButton.icon(
-              onPressed: onKeywordSettingsPressed,
-              icon: Icon(Icons.edit, color: Colors.black),
-              label: Text(
-                "キーワード設定",
-                style: TextStyle(color: Colors.black),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.orangeAccent,
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'キーワード',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey[600],
+                  fontWeight: FontWeight.w500,
                 ),
-                elevation: 5,
               ),
-            ),
+              TextButton.icon(
+                onPressed: onKeywordSettingsPressed,
+                icon: Icon(Icons.edit_outlined, size: 16),
+                label: Text('編集'),
+                style: TextButton.styleFrom(
+                  foregroundColor: Colors.blue[600],
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                ),
+              ),
+            ],
           ),
+          const SizedBox(height: 8),
+          if (keywordProvider.keywords.isEmpty)
+            Text(
+              'キーワードを設定してください',
+              style: TextStyle(color: Colors.grey[400]),
+            )
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: keywordProvider.keywords
+                  .map((k) => Chip(
+                        label: Text(k),
+                        backgroundColor: Colors.blue[50],
+                        labelStyle: TextStyle(color: Colors.blue[700]),
+                        side: BorderSide.none,
+                      ))
+                  .toList(),
+            ),
+          if (existKeyword) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(Icons.notifications_active, color: Colors.orange, size: 16),
+                const SizedBox(width: 4),
+                Text(
+                  '検出: $keyword',
+                  style: TextStyle(
+                    color: Colors.orange[700],
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );
   }
 
-  // クラス選択ドロップダウン
+  // クラス選択ドロップダウン（シンプル）
   static Widget buildClassDropdown({
     required BuildContext context,
     required ClassProvider classProvider,
   }) {
-    return DropdownButton<String>(
-      hint: Text("授業を選択"),
-      value: classProvider.selectedClass,
-      onChanged: (String? newValue) {
-        if (newValue != null) {
-          classProvider.setSelectedClass(newValue);
-        }
-      },
-      items:
-          classProvider.classes.map<DropdownMenuItem<String>>((String value) {
-        return DropdownMenuItem<String>(
-          value: value,
-          child: Text(value),
-        );
-      }).toList(),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.grey[300]!, width: 1),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.school_outlined, color: Colors.grey[600], size: 20),
+          const SizedBox(width: 12),
+          Expanded(
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                hint: Text("授業を選択", style: TextStyle(color: Colors.grey[600])),
+                value: classProvider.selectedClass,
+                isExpanded: true,
+                onChanged: (String? newValue) {
+                  if (newValue != null) {
+                    classProvider.setSelectedClass(newValue);
+                  }
+                },
+                items: classProvider.classes
+                    .map<DropdownMenuItem<String>>((String value) {
+                  return DropdownMenuItem<String>(
+                    value: value,
+                    child: Text(value),
+                  );
+                }).toList(),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  // 設定ボタン
+  // 設定ボタン（シンプル）
   static Widget buildSettingsButton({
     required BuildContext context,
     required VoidCallback onPressed,
   }) {
-    return ElevatedButton(
+    return IconButton(
       onPressed: onPressed,
-      style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.cyanAccent,
-        padding: EdgeInsets.all(16),
-        shape: CircleBorder(),
-        elevation: 0,
-      ),
-      child: Icon(
-        Icons.settings,
-        color: Colors.black,
-      ),
+      icon: Icon(Icons.settings_outlined),
+      iconSize: 28,
+      color: Colors.grey[700],
     );
   }
 
-  // 背景コンテナ（グラデーションまたは点滅）
-  static Widget buildBackground({
-    required bool showGradient,
-    required Color backgroundColor,
-    required Widget child,
-  }) {
-    return Stack(
-      children: [
-        showGradient
-            ? AnimatedContainer(
-                duration: Duration(milliseconds: 500),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Colors.indigoAccent, Colors.deepPurpleAccent],
-                  ),
-                ),
-              )
-            : AnimatedContainer(
-                duration: Duration(milliseconds: 500),
-                color: backgroundColor,
-              ),
-        child,
-      ],
-    );
-  }
-
-  // カレンダーイベント確認用のボトムシート（編集可能）
+  // カレンダーイベント確認用のボトムシート
   static void showCalendarEventBottomSheet({
     required BuildContext context,
     required CalendarEventProposal proposal,
@@ -279,10 +207,10 @@ class VoiceRecognitionWidgets {
   }) {
     showModalBottomSheet(
       context: context,
-      isDismissible: false, // 外側タップでは閉じない
-      enableDrag: true, // ドラッグで閉じることは可能
-      isScrollControlled: true, // 高さを自由に設定可能に
-      backgroundColor: Colors.transparent, // 背景を透明にして角丸を表示
+      isDismissible: false,
+      enableDrag: true,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (BuildContext bottomSheetContext) {
         return EditableCalendarEventSheet(
           proposal: proposal,
