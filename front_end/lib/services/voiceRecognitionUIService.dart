@@ -94,6 +94,14 @@ class VoiceRecognitionUIService extends ChangeNotifier {
           keyword = "検出: ${detectedKeywords.join(', ')}";
           startFlashing();
 
+          // 【本番】バックエンドに音声テキストを送信して要約とカレンダー情報を取得
+          final firstKeyword = detectedKeywords.isNotEmpty ? detectedKeywords.first : null;
+          processVoiceTextWithBackend(
+            context,
+            text: newRecognizedText,
+            keyword: firstKeyword,
+          );
+
           // キーワードごとに1分後にDBに保存
           for (String detectedKeyword in detectedKeywords) {
             _voiceService.saveKeywordWithDelay(
