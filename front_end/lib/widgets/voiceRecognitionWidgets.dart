@@ -263,20 +263,84 @@ class VoiceRecognitionWidgets {
                 value: classProvider.selectedClass,
                 isExpanded: true,
                 onChanged: (String? newValue) {
-                  if (newValue != null) {
+                  if (newValue == '+ 新しい授業を追加') {
+                    _showAddClassDialog(context, classProvider);
+                  } else if (newValue != null) {
                     classProvider.setSelectedClass(newValue);
                   }
                 },
-                items: classProvider.classes
-                    .map<DropdownMenuItem<String>>((String value) {
-                  return DropdownMenuItem<String>(
-                    value: value,
-                    // ドロップダウン内の各アイテムのテキスト色を白に変更
-                    child: Text(value, style: TextStyle(color: Colors.white)),
-                  );
-                }).toList(),
+                items: [
+                  // 既存のクラス
+                  ...classProvider.classes
+                      .map<DropdownMenuItem<String>>((String value) {
+                    return DropdownMenuItem<String>(
+                      value: value,
+                      // ドロップダウン内の各アイテムのテキスト色を白に変更
+                      child: Text(value, style: TextStyle(color: Colors.white)),
+                    );
+                  }).toList(),
+                  // 新しい授業を追加するオプション
+                  DropdownMenuItem<String>(
+                    value: '+ 新しい授業を追加',
+                    child: Row(
+                      children: [
+                        Icon(Icons.add_circle_outline, size: 18, color: Colors.blue[300]),
+                        const SizedBox(width: 8),
+                        Text(
+                          '新しい授業を追加',
+                          style: TextStyle(
+                            color: Colors.blue[300],
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // 新しい授業を追加するダイアログ
+  static void _showAddClassDialog(
+      BuildContext context, ClassProvider classProvider) {
+    final TextEditingController controller = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('新しい授業を追加'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(
+            hintText: '授業名を入力',
+            border: OutlineInputBorder(),
+          ),
+          onSubmitted: (value) {
+            if (value.trim().isNotEmpty) {
+              classProvider.addClass(value.trim());
+              Navigator.pop(context);
+            }
+          },
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('キャンセル'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              if (controller.text.trim().isNotEmpty) {
+                classProvider.addClass(controller.text.trim());
+                Navigator.pop(context);
+              }
+            },
+            child: const Text('追加'),
           ),
         ],
       ),
