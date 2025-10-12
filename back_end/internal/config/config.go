@@ -85,7 +85,7 @@ func New() *Config {
 
 	return &Config{
 		Server: ServerConfig{
-			Port: getEnv("SERVER_PORT", "8080"),
+			Port: getEnv("PORT", getEnv("SERVER_PORT", "8080")),
 		},
 		APIKey: APIKeyConfig{
 			Gemini: apiKey,
