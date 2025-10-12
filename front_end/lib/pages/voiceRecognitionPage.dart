@@ -4,7 +4,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../providers/classProvider.dart';
 import '../providers/recognitionProvider.dart';
 import '../providers/keywordProvider.dart';
-import '../dialogs/settingDialog.dart';
 import '../dialogs/keywordSettingDialog.dart';
 import '../services/voiceRecognitionUIService.dart';
 import '../widgets/voiceRecognitionWidgets.dart';
@@ -76,10 +75,6 @@ class _VoiceRecognitionPageState extends State<VoiceRecognitionPage> {
                       MaterialPageRoute(builder: (_) => KeywordHistoryPage()),
                     );
                   },
-                ),
-                VoiceRecognitionWidgets.buildSettingsButton(
-                  context: context,
-                  onPressed: () => showSettingsDialog(context),
                 ),
                 IconButton(
                   icon:

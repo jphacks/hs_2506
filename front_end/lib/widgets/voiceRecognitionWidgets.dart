@@ -201,19 +201,6 @@ class VoiceRecognitionWidgets {
     );
   }
 
-  // 設定ボタン（シンプル）
-  static Widget buildSettingsButton({
-    required BuildContext context,
-    required VoidCallback onPressed,
-  }) {
-    return IconButton(
-      onPressed: onPressed,
-      icon: Icon(Icons.settings_outlined),
-      iconSize: 28,
-      color: Colors.grey[700],
-    );
-  }
-
   // カレンダーイベント確認用のボトムシート
   static void showCalendarEventBottomSheet({
     required BuildContext context,
