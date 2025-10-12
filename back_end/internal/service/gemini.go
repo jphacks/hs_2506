@@ -135,7 +135,7 @@ func extractCalendarEvents(ctx context.Context, client *genai.Client, summaryTex
 
 	result, err := client.Models.GenerateContent(
 		ctx,
-		"gemini-2.0-flash-exp",
+		"gemini-2.5-flash",
 		genai.Text(prompt),
 		nil,
 	)
@@ -239,7 +239,7 @@ func generateSummaryWithCalendarCheck(ctx context.Context, client *genai.Client,
 
 	result, err := client.Models.GenerateContent(
 		ctx,
-		"gemini-2.0-flash-exp",
+		"gemini-2.5-flash",
 		genai.Text(prompt),
 		nil,
 	)
@@ -290,7 +290,7 @@ func generateSummary(ctx context.Context, client *genai.Client, text, keyword st
 
 	result, err := client.Models.GenerateContent(
 		ctx,
-		"gemini-2.0-flash-exp",
+		"gemini-2.5-flash",
 		genai.Text(prompt),
 		nil,
 	)
